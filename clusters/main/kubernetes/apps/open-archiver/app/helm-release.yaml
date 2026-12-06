@@ -51,7 +51,7 @@ spec:
     image:
       repository: logiclabshq/open-archiver
       pullPolicy: IfNotPresent
-      tag: v0.6.2@sha256:ec2e954959f7d0ee0089c4338437720da9b85520a23779cb6d7642943b3ae8e5
+      tag: v0.7.0@sha256:49caaa868ac5284af149e1e8eaaaa93c74638b296f03c70963718d19fe0c582c
     meiliImage:
       repository: getmeili/meilisearch
       pullPolicy: IfNotPresent
