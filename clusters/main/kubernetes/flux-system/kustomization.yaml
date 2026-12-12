@@ -4,4 +4,3 @@ resources:
   - flux
   - notifications
   - webhooks/ks.yaml
-  - weave-gitops
