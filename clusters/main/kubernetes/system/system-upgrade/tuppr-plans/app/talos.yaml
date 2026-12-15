@@ -13,4 +13,3 @@ spec:
     force: false         # Optional, skip etcd health checks
     rebootMode: default  # Optional, default|powercycle
     placement: hard      # Optional, hard|soft
-    waitForVolumeDetach: true  # Wait for volumes to detach before rebooting
