@@ -51,8 +51,7 @@ spec:
         default: false
         controllerValue: k8s.io/external
       config:
-        allow-snippet-annotations: true
-        annotations-risk-level: Critical
+        allow-snippet-annotations: false
         client-body-buffer-size: 100M
         client-body-timeout: 120
         client-header-timeout: 120
