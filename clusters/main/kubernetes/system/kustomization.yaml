@@ -3,7 +3,8 @@ kind: Kustomization
 resources:
   - system-upgrade
   - cert-manager/ks.yaml
-  - cnpg-system
+  - cloudnative-pg/ks.yaml
+  - plugin-barman-cloud/ks.yaml
   - kubernetes-reflector/ks.yaml
   - longhorn/ks.yaml
   - metallb/ks.yaml

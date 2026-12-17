@@ -1,13 +1,12 @@
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
-  name: cloudnative-pg
+  name: plugin-barman-cloud
   namespace: flux-system
 spec:
   interval: 10m
-  path: clusters/main/kubernetes/system/cnpg-system/cloudnative-pg/app
+  path: clusters/main/kubernetes/system/plugin-barman-cloud/app
   prune: true
   sourceRef:
     kind: GitRepository
     name: cluster
-
