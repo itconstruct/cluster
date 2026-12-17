@@ -60,9 +60,6 @@ spec:
     dependencies:
       postgresql:
         operator:
-          # Stay on 16 while the image moves to -standard-trixie (16.15 bullseye binaries
-          # cannot run in the trixie pg_upgrade job: libssl.so.1.1 missing). Remove to reach 18.
-          pgVersion: 16
           monitoring:
             enablePodMonitor: true
     sidecar:
