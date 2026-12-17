@@ -1,0 +1,34 @@
+# Read-only checks against the restored database; results are in the Job logs.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: immich-restore-verify
+  namespace: immich-restore-test
+spec:
+  backoffLimit: 30
+  template:
+    spec:
+      restartPolicy: OnFailure
+      containers:
+        - name: verify
+          image: ghcr.io/cloudnative-pg/postgresql:16.15
+          env:
+            - name: PGURI
+              valueFrom:
+                secretKeyRef:
+                  name: immich-restore-test-app
+                  key: uri
+          command:
+            - sh
+            - -c
+            - |
+              set -eu
+              psql "$PGURI" -v ON_ERROR_STOP=1 <<'SQL'
+              select version();
+              select pg_size_pretty(pg_database_size(current_database())) as db_size;
+              select extname, extversion from pg_extension order by 1;
+              select format('select %L as tbl, count(*) as rows from %I', t, t)
+                from unnest(array['user','users','asset','assets','album','albums','person','smart_search']) t
+               where to_regclass(quote_ident(t)) is not null \gexec
+              
+              SQL

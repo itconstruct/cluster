@@ -1,0 +1,33 @@
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/postgresql.cnpg.io/cluster_v1.json
+# Stage 2 restore rehearsal: recover the prod paperless database from its CNPG
+# object-store backups into a throwaway cluster. No spec.backup on purpose, so
+# this cluster can never write to the prod bucket. Delete this app afterwards.
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: paperless-restore-test
+  namespace: paperless-restore-test
+spec:
+  imageName: ghcr.io/cloudnative-pg/postgresql:16.15
+  storage:
+    size: 20Gi
+  bootstrap:
+    recovery:
+      source: paperless-origin
+      database: paperless-ng
+      owner: paperless-ng
+  externalClusters:
+    - name: paperless-origin
+      barmanObjectStore:
+        destinationPath: s3://${S3PREFIX}-paperless/paperless/cnpg
+        endpointURL: ${S3URL}
+        serverName: paperless-paperless-ngx-cnpg-main
+        s3Credentials:
+          accessKeyId:
+            name: paperless-restore-test-s3
+            key: ACCESS_KEY_ID
+          secretAccessKey:
+            name: paperless-restore-test-s3
+            key: ACCESS_SECRET_KEY
+        wal:
+          maxParallel: 4
