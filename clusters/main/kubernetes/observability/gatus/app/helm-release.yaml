@@ -22,9 +22,6 @@ spec:
       retries: 3
   upgrade:
     cleanupOnFail: true
-    # Temporary for the common-2026 move (in-place PG16 to 18 upgrade restarts the DB):
-    # do not wait on, and roll back from, a briefly failing app pod. Remove once Ready.
-    disableWait: true
     crds: CreateReplace
     remediation:
       retries: 3
