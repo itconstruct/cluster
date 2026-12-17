@@ -45,9 +45,6 @@ spec:
             src:
               enabled: true
               cacheCapacity: 10Gi
-              # Same as the chart default; set explicitly to force a Helm upgrade,
-              # which re-stamps restic.unlock so VolSync clears the stale repo lock.
-              pruneIntervalDays: 7
               trigger:
                 schedule: 0 18 * * *
     workload:
