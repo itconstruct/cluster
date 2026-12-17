@@ -61,6 +61,11 @@ spec:
         secretKey: "${S3KEY}"
         encrKey: "${S3KEY}"
     persistence:
+      # 50.x adds an RWO "logs" PVC only on the main pod and crons, which splits them from
+      # nginx/notify in the chart's PVC co-location affinity (config_html_logs vs config_html)
+      # and deadlocks scheduling across nodes. Keep logs off Longhorn.
+      logs:
+        type: emptyDir
       config:
         volsync:
           - name: b2
