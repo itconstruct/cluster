@@ -25,9 +25,6 @@ spec:
       retries: 3
   upgrade:
     cleanupOnFail: true
-    # Temporary for the common-2026 move: the DB rolls to a new image while grafana
-    # starts, so do not wait on (and roll back from) a briefly failing pod. Remove once Ready.
-    disableWait: true
     remediation:
       retries: 3
   uninstall:
