@@ -21,10 +21,6 @@ spec:
       retries: 3
   upgrade:
     cleanupOnFail: true
-    # Temporary for the common-2026 move: the DB rolls to a new image while nextcloud
-    # starts, so do not wait on (and roll back from) a briefly crash-looping pod.
-    # Remove once the release is Ready on 50.4.1.
-    disableWait: true
     remediation:
       retries: 3
   uninstall:
