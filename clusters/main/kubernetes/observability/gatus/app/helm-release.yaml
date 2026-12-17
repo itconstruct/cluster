@@ -9,7 +9,7 @@ spec:
   chart:
     spec:
       chart: gatus
-      version: 5.3.0
+      version: 6.2.0
       sourceRef:
         kind: HelmRepository
         name: truecharts
@@ -22,6 +22,9 @@ spec:
       retries: 3
   upgrade:
     cleanupOnFail: true
+    # Temporary for the common-2026 move (in-place PG16 to 18 upgrade restarts the DB):
+    # do not wait on, and roll back from, a briefly failing app pod. Remove once Ready.
+    disableWait: true
     crds: CreateReplace
     remediation:
       retries: 3
@@ -54,13 +57,11 @@ spec:
         endpoints:
           - port: main
             path: /metrics
-    cnpg:
-      main:
-        enabled: true
-        cluster:
-          singleNode: false
-        monitoring:
-          enablePodMonitor: true
+    dependencies:
+      postgresql:
+        operator:
+          monitoring:
+            enablePodMonitor: true
     sidecar:
       enable: true
       enableService: true
@@ -74,7 +75,8 @@ spec:
           config.yaml: |
             storage:
               type: postgres
-              path: "{{ .Values.cnpg.main.creds.std }}"
+              # GATUS_DB_URL comes from the chart's postgresql secret; $$ stops Flux substitution
+              path: "$${GATUS_DB_URL}?client_encoding=utf8"
 
             ui:
               title: Status | Gatus
