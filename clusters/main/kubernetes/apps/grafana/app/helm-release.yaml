@@ -9,7 +9,7 @@ spec:
   chart:
     spec:
       chart: grafana
-      version: 24.2.0
+      version: 25.4.0
       sourceRef:
         kind: HelmRepository
         name: truecharts
@@ -25,6 +25,9 @@ spec:
       retries: 3
   upgrade:
     cleanupOnFail: true
+    # Temporary for the common-2026 move: the DB rolls to a new image while grafana
+    # starts, so do not wait on (and roll back from) a briefly failing pod. Remove once Ready.
+    disableWait: true
     remediation:
       retries: 3
   uninstall:
@@ -38,8 +41,13 @@ spec:
             main:
               env:
                 GF_SECURITY_ADMIN_USER: "${GF_SECURITY_ADMIN_USER}"
-                GF_SECURITY_ADMIN_PASSWORD: "${GF_SECURITY_ADMIN_USER}"
-    credentials:    
+    # 25.x reads the admin password from this secret (env var is now a secretKeyRef);
+    # value carried over unchanged from the old env override
+    secret:
+      env-secrets:
+        data:
+          GF_SECURITY_ADMIN_PASSWORD: "${GF_SECURITY_ADMIN_USER}"
+    credentials:
       s3:
         type: s3
         url: "${S3URL}"
@@ -57,25 +65,27 @@ spec:
           certManager:
             enabled: true
             certificateIssuer: domain-0-le-prod
-    cnpg:
-      main:
-        monitoring:
-          enablePodMonitor: true
-        mode: standalone
-        cluster:
-          singleNode: true
-        backups:
-          enabled: true
-          credentials: s3
-          scheduledBackups:
-            - name: daily-backup
-              schedule: "0 14 0 * * *"
-              backupOwnerReference: self
-              immediate: true
-              suspend: false
-        recovery:
-          method: object_store
-          credentials: s3 
+    dependencies:
+      postgresql:
+        operator:
+          # Pin to the running major for the common-2026 move; remove to upgrade to 18
+          pgVersion: 16
+          monitoring:
+            enablePodMonitor: true
+          cluster:
+            singleNode: false
+          backups:
+            enabled: true
+            credentials: s3
+            scheduledBackups:
+              - name: daily-backup
+                schedule: "0 14 0 * * *"
+                backupOwnerReference: self
+                immediate: true
+                suspend: false
+          recovery:
+            method: object_store
+            credentials: s3
     dashboards:
       grafana:
       cert-manager:
