@@ -12,7 +12,9 @@ kubeconform_args=(
     "-strict"
     "-ignore-missing-schemas"
     "-skip"
-    "Secret,ConfigMap"
+    # TalosUpgrade: published schemas (kubernetes-schemas.pages.dev, datreeio) lag tuppr 0.5.16
+    # and reject spec.policy.waitForVolumeDetach. The live CRD and Flux dry-run still validate it.
+    "Secret,ConfigMap,TalosUpgrade"
     "-schema-location"
     "default"
     "-schema-location"
