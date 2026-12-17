@@ -73,7 +73,7 @@ spec:
           monitoring:
             enablePodMonitor: true
           cluster:
-            singleNode: true
+            singleNode: false
           backups:
             enabled: true
             credentials: s3
