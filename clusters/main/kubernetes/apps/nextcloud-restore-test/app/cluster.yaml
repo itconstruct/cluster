@@ -1,0 +1,33 @@
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/postgresql.cnpg.io/cluster_v1.json
+# Stage 2 restore rehearsal: recover the prod nextcloud database from its CNPG
+# object-store backups into a throwaway cluster. No spec.backup on purpose, so
+# this cluster can never write to the prod bucket. Delete this app afterwards.
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: nextcloud-restore-test
+  namespace: nextcloud-restore-test
+spec:
+  imageName: ghcr.io/cloudnative-pg/postgresql:16.15
+  storage:
+    size: 20Gi
+  bootstrap:
+    recovery:
+      source: nextcloud-origin
+      database: nextcloud
+      owner: nextcloud
+  externalClusters:
+    - name: nextcloud-origin
+      barmanObjectStore:
+        destinationPath: s3://${S3PREFIX}-nextcloud/nextcloud/cnpg
+        endpointURL: ${S3URL}
+        serverName: nextcloud-cnpg-main
+        s3Credentials:
+          accessKeyId:
+            name: nextcloud-restore-test-s3
+            key: ACCESS_KEY_ID
+          secretAccessKey:
+            name: nextcloud-restore-test-s3
+            key: ACCESS_SECRET_KEY
+        wal:
+          maxParallel: 4
