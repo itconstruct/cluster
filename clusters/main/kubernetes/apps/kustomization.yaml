@@ -17,6 +17,7 @@ resources:
   - tailscale/ks.yaml
   - bytestash/ks.yaml
   - grafana/ks.yaml
+  - grafana-restore-test/ks.yaml
     # - open-archiver/ks.yaml
   - bichon/ks.yaml
   - nextcloud/ks.yaml
