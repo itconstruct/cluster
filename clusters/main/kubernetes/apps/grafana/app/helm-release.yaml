@@ -25,9 +25,6 @@ spec:
       retries: 3
   upgrade:
     cleanupOnFail: true
-    # Temporary for the PG16 to 18 upgrade: the DB is offline during pg_upgrade, and a
-    # Helm rollback to the 16 pin after pg_upgrade would be a blocked downgrade. Remove once Ready.
-    disableWait: true
     remediation:
       retries: 3
   uninstall:
@@ -70,8 +67,6 @@ spec:
         operator:
           monitoring:
             enablePodMonitor: true
-          cluster:
-            singleNode: false
           # revision "1": PG18 (pg_upgrade gives a new system ID) archives to a fresh
           # serverName path, grafana-cnpg-main-r1; the PG16 path stays until cleared
           backups:
