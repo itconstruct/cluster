@@ -107,12 +107,12 @@ spec:
           monitoring:
             enablePodMonitor: true
           mode: recovery
-          # PG18 archives to a new folder (pg_upgrade gives a new system ID, so it cannot
-          # reuse the PG16 archive); the old nextcloud/cnpg folder stays until cleared
+          # revision "1": PG18 (pg_upgrade gives a new system ID) archives to a fresh
+          # serverName path, nextcloud-cnpg-main-r1; the PG16 path stays until cleared
           backups:
             enabled: true
             credentials: s3
-            destinationPath: "s3://${S3PREFIX}-nextcloud/nextcloud/cnpg-pg18"
+            revision: "1"
             scheduledBackups:
               - name: daily-backup
                 schedule: "0 5 0 * * *"
@@ -122,7 +122,7 @@ spec:
           recovery:
             method: object_store
             credentials: s3
-            destinationPath: "s3://${S3PREFIX}-nextcloud/nextcloud/cnpg-pg18"
+            revision: "1"
     workload:
       notify:
         podSpec:
