@@ -1,8 +1,0 @@
-apiVersion: kustomize.config.k8s.io/v1beta1
-kind: Kustomization
-resources:
-  - namespace.yaml
-  - s3-creds.yaml
-  - object-store.yaml
-  - cluster.yaml
-  - verify-job.yaml
