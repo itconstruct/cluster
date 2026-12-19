@@ -11,8 +11,6 @@ resources:
   - gaps/ks.yaml
   - it-tools/ks.yaml
   - sabnzbd/ks.yaml
-    # - librespeed/ks.yaml
-    # - ollama/ks.yaml
   - myspeed/ks.yaml
   - tailscale/ks.yaml
   - bytestash/ks.yaml
