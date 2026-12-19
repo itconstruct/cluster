@@ -10,7 +10,7 @@ spec:
   chart:
     spec:
       chart: blocky
-      version: 24.0.11
+      version: 25.5.0
       sourceRef:
         kind: HelmRepository
         name: truecharts
@@ -57,8 +57,6 @@ spec:
             certificateIssuer: "domain-0-le-prod"
     # ToDo review blocklists
     blocking:
-      whitelist: []
-      blacklist: []
       #clientGroupsBlock: []
 
       clientGroupsBlock:
@@ -69,10 +67,6 @@ spec:
             #- default-tracking
             - default-malicious
             - default-suspicious
-    ## set stopAll to "true" if you do not want to use blocky
-    # and/or disable its service
-    global:
-      stopAll: false
     service:
       dns:
         externalTrafficPolicy: Local
@@ -114,18 +108,19 @@ spec:
         - domain: ${DOMAIN_1}
           dnsserver: 192.168.1.81
     bootstrapDns:
-      ips: []
       upstream: "1.1.1.1"
 
+    # Query log to the chart's CNPG database (type postgresql is the chart default);
+    # no backups, the data is only logs, kept 7 days
     queryLog:
-      type: ""
-
-    configmap:
-      dashboard:
-        enabled: false
+      logRetentionDays: 7
+    # 25.x dropped the label Grafana's datasource sidecar watches for
+    secret:
       datasource:
-        enabled: false
-
-    cnpg:
-      main:
-        enabled: false
+        labels:
+          grafana_datasource: "1"
+    dependencies:
+      postgresql:
+        operator:
+          monitoring:
+            enablePodMonitor: true
