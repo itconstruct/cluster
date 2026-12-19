@@ -10,7 +10,7 @@ spec:
   chart:
     spec:
       chart: app-template
-      version: 21.0.17
+      version: 22.2.0
       sourceRef:
         kind: HelmRepository
         name: truecharts
@@ -29,8 +29,6 @@ spec:
   uninstall:
     keepHistory: false
   values:
-    global:
-      stopAll: false
     credentials:
       s3:
         type: s3
@@ -41,7 +39,6 @@ spec:
         encrKey: "${S3KEY}"
     image:
       repository: ghcr.io/kercre123/wire-pod
-      pullPolicy: IfNotPresent
       # Upstream publishes no current semver image tags - pin main by digest,
       # Renovate raises a PR when the digest changes.
       tag: main@sha256:b8ac0d5593704592eacedd293a864e0504f4974b44e64a4c56a6fae19857fb94
@@ -62,22 +59,15 @@ spec:
         ports:
           main:
             port: 8080 # web UI
-            targetPort: 8080
           conncheck:
             enabled: true
             port: 80 # robot polls escapepod.local/ok
-            targetPort: 80
-            protocol: tcp
           chipper:
             enabled: true
             port: 443 # voice, jdocs, token - raw TLS, never terminate
-            targetPort: 443
-            protocol: tcp
           escapepod:
             enabled: true
             port: 8084 # port advertised in the escapepod mDNS record
-            targetPort: 8084
-            protocol: tcp
     ingress:
       main:
         enabled: true
@@ -88,9 +78,6 @@ spec:
             certificateIssuer: domain-0-le-prod
         hosts:
           - host: wirepod.${DOMAIN_0}
-            paths:
-              - path: /
-                pathType: Prefix
     persistence:
       data:
         enabled: true
