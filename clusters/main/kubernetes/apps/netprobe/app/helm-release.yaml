@@ -56,6 +56,12 @@ spec:
               env:
                 MODULE: NETPROBE
                 REDIS_URL: localhost
+                # Vendor list minus amazon.com (never answers ping) and facebook.com
+                # (rate-limits ICMP, up to 50% false loss); max 5 sites.
+                SITES: google.com,youtube.com,twitter.com,cloudflare.com,abc.net.au
+                # "My_DNS_Server" on the dashboard: the home DNS (blocky), not the
+                # vendor default 8.8.8.8, which duplicates Google_DNS.
+                DNS_NAMESERVER_4_IP: "${BLOCKY_IP}"
               # The image's ping carries the cap_net_raw file capability, which only
               # execs when NET_RAW stays in the bounding set and privilege escalation
               # is allowed. Keeps the runtime default capabilities (PSS baseline).
