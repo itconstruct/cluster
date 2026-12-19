@@ -1746,7 +1746,7 @@
           "useBackend": false
         }
       ],
-      "title": "Internet Bandwidth (from speedtest.net)",
+      "title": "Internet Bandwidth (MySpeed)",
       "type": "stat"
     },
     {
