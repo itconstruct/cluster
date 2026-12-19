@@ -10,7 +10,7 @@ spec:
   chart:
     spec:
       chart: blocky
-      version: 24.0.11
+      version: 25.5.0
       sourceRef:
         kind: HelmRepository
         name: truecharts
@@ -57,8 +57,6 @@ spec:
             certificateIssuer: "domain-0-le-prod"
     # ToDo review blocklists
     blocking:
-      whitelist: []
-      blacklist: []
       #clientGroupsBlock: []
 
       clientGroupsBlock:
@@ -69,10 +67,6 @@ spec:
             #- default-tracking
             - default-malicious
             - default-suspicious
-    ## set stopAll to "true" if you do not want to use blocky
-    # and/or disable its service
-    global:
-      stopAll: false
     service:
       dns:
         externalTrafficPolicy: Local
@@ -114,7 +108,6 @@ spec:
         - domain: ${DOMAIN_1}
           dnsserver: 192.168.1.81
     bootstrapDns:
-      ips: []
       upstream: "1.1.1.1"
 
     queryLog:
@@ -123,9 +116,10 @@ spec:
     configmap:
       dashboard:
         enabled: false
+    # 25.x adds a CNPG database for the query log; logs stay on the console (queryLog.type "")
+    secret:
       datasource:
         enabled: false
-
-    cnpg:
-      main:
+    dependencies:
+      postgresql:
         enabled: false
