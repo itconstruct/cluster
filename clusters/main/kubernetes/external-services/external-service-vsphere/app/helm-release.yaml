@@ -39,6 +39,8 @@ spec:
         ingressClassName: internal
         annotations:
           nginx.ingress.kubernetes.io/backend-protocol: "HTTPS"
+          nginx.ingress.kubernetes.io/proxy-redirect-from: https://${VSPHERE_IP}/
+          nginx.ingress.kubernetes.io/proxy-redirect-to: https://vsphere.${DOMAIN_0}/
         hosts:
         - host: vsphere.${DOMAIN_0}
         integrations:
