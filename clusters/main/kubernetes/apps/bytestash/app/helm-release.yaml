@@ -9,7 +9,7 @@ spec:
   chart:
     spec:
       chart: bytestash
-      version: 4.1.5
+      version: 5.2.0
       sourceRef:
         kind: HelmRepository
         name: truecharts
@@ -58,11 +58,9 @@ spec:
               cacheCapacity: 5Gi
               trigger:
                 schedule: "30 14 * * *"  # 01:30 AEDT / 00:30 AEST
-
-    workload:
-      main:
-        podSpec:
-          containers:
-            main:
-              env:
-                JWT_SECRET: "${BYTESTASH_JWT}"
+    # 5.x reads JWT_SECRET from this secret (the env var is a secretKeyRef now,
+    # so a plain env override is silently ignored)
+    secret:
+      env-secrets:
+        data:
+          JWT_SECRET: "${BYTESTASH_JWT}"
