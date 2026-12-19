@@ -70,16 +70,15 @@ spec:
                   enabled: false
                 startup:
                   enabled: false
-            # Feeds the "Internet Bandwidth" panel. Runs a speedtest.net test every
-            # SPEEDTEST_INTERVAL seconds (vendor default 937); the module exits at
-            # once if SPEEDTEST_ENABLED is not "True".
+            # Off: its Python speedtest-cli under-reports fast links, so the dashboard's
+            # bandwidth panels read MySpeed's metrics instead. The module exits at once
+            # unless SPEEDTEST_ENABLED is "True", so enable both together.
             speedtest:
-              enabled: true
+              enabled: false
               imageSelector: image
               env:
                 MODULE: SPEEDTEST
                 REDIS_URL: localhost
-                SPEEDTEST_ENABLED: "True"
               probes:
                 liveness:
                   enabled: false
