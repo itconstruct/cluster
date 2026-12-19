@@ -32,13 +32,10 @@ spec:
     grafana:
       enabled: false
       forceDeployDashboards: true
-      defaultDashboardsEnabled: true
       forceDeployDatasources: true
     crds:
-      enabled: true
       upgradeJob:
         enabled: true
-        forceConflicts: true
     cleanPrometheusOperatorObjectNames: true
     alertmanager:
       enabled: false
@@ -57,7 +54,6 @@ spec:
         scrapeConfigSelectorNilUsesHelmValues: false
         serviceMonitorSelectorNilUsesHelmValues: false
         enableAdminAPI: true
-        walCompression: true
         enableFeatures:
           - memory-snapshot-on-shutdown
         # Prometheus metrics retention time in PV
@@ -101,7 +97,6 @@ spec:
       fullnameOverride: node-exporter
       prometheus:
         monitor:
-          enabled: true
           relabelings:
             - action: replace
               regex: (.*)
@@ -116,7 +111,6 @@ spec:
       #   - persistentvolumeclaims=[*]
       prometheus:
         monitor:
-          enabled: true
           relabelings:
             - action: replace
               regex: (.*)
