@@ -1,0 +1,19 @@
+# Read-only source for the restore: only referenced from externalClusters, never for archiving.
+apiVersion: barmancloud.cnpg.io/v1
+kind: ObjectStore
+metadata:
+  name: nextcloud-pg18-source
+  namespace: nextcloud-pg18-restore-test
+spec:
+  configuration:
+    destinationPath: s3://${S3PREFIX}-nextcloud/nextcloud/cnpg
+    endpointURL: ${S3URL}
+    s3Credentials:
+      accessKeyId:
+        name: nextcloud-pg18-restore-test-s3
+        key: ACCESS_KEY_ID
+      secretAccessKey:
+        name: nextcloud-pg18-restore-test-s3
+        key: ACCESS_SECRET_KEY
+    wal:
+      maxParallel: 4

@@ -1,0 +1,26 @@
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/postgresql.cnpg.io/cluster_v1.json
+# Stage 2 PG18 restore rehearsal: recover the prod grafana database from its first
+# PG18 backup (serverName grafana-cnpg-main-r1) through the Barman Cloud plugin.
+# No spec.backup and no spec.plugins, so nothing is ever written to the bucket.
+# Delete this app afterwards.
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: grafana-pg18-restore-test
+  namespace: grafana-pg18-restore-test
+spec:
+  imageName: ghcr.io/cloudnative-pg/postgresql:18.7-standard-trixie
+  storage:
+    size: 20Gi
+  bootstrap:
+    recovery:
+      source: grafana-origin
+      database: grafana
+      owner: grafana
+  externalClusters:
+    - name: grafana-origin
+      plugin:
+        name: barman-cloud.cloudnative-pg.io
+        parameters:
+          barmanObjectName: grafana-pg18-source
+          serverName: grafana-cnpg-main-r1

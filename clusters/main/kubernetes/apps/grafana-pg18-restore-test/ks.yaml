@@ -1,0 +1,12 @@
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: grafana-pg18-restore-test
+  namespace: flux-system
+spec:
+  interval: 10m
+  path: clusters/main/kubernetes/apps/grafana-pg18-restore-test/app
+  prune: true
+  sourceRef:
+    kind: GitRepository
+    name: cluster
