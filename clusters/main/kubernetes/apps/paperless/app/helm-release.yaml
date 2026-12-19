@@ -20,9 +20,6 @@ spec:
       retries: 3
   upgrade:
     crds: CreateReplace
-    # Temporary for the PG16 to 18 upgrade: the DB is offline during pg_upgrade, and a
-    # Helm rollback to the 16 pin after pg_upgrade would be a blocked downgrade. Remove once Ready.
-    disableWait: true
     remediation:
       retries: 3
   timeout: 20m
