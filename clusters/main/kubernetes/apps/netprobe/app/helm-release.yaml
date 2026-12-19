@@ -1,0 +1,121 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: netprobe
+  namespace: netprobe
+spec:
+  interval: 15m
+  chart:
+    spec:
+      chart: app-template
+      version: 22.2.0
+      sourceRef:
+        kind: HelmRepository
+        name: truecharts
+        namespace: flux-system
+  # Replicates https://github.com/plaintextpackets/netprobe_lite compose.yml in one pod.
+  # Bundled Prometheus/Grafana are left out: kube-prometheus-stack scrapes the
+  # presentation exporter through the ServiceMonitor below.
+  values:
+    image:
+      repository: docker.io/plaintextpackets/netprobe
+      tag: v1.4.0@sha256:139ed2dcb004324ef7a8d24bbfdd252bfba0012aa2b70575ca92cc38cd2afd56
+    gitImage:
+      repository: docker.io/alpine/git
+      tag: v2.56.1@sha256:af4922c521d27bb75cb34e3c88c763134fec1d454a8e1f857a17558f5ea52fb1
+    redisImage:
+      repository: docker.io/library/redis
+      tag: 8.12.2@sha256:f0f308ce3b9a22a57e11df9e8d7fdfc48daf4351c3ca3d2c017a2fb0e9df071a
+    service:
+      main:
+        ports:
+          main:
+            port: 5000
+    workload:
+      main:
+        podSpec:
+          initContainers:
+            clone:
+              enabled: true
+              type: init
+              imageSelector: gitImage
+              args:
+                - clone
+                - --depth=1
+                - --branch=v1.4.3
+                - https://github.com/plaintextpackets/netprobe_lite.git
+                - /netprobe_lite
+          containers:
+            main:
+              env:
+                MODULE: PRESENTATION
+                REDIS_URL: localhost
+            netprobe:
+              enabled: true
+              imageSelector: image
+              env:
+                MODULE: NETPROBE
+                REDIS_URL: localhost
+              # The image's ping carries the cap_net_raw file capability, which only
+              # execs when NET_RAW stays in the bounding set and privilege escalation
+              # is allowed. Keeps the runtime default capabilities (PSS baseline).
+              securityContext:
+                allowPrivilegeEscalation: true
+                capabilities:
+                  drop: []
+              probes:
+                liveness:
+                  enabled: false
+                readiness:
+                  enabled: false
+                startup:
+                  enabled: false
+            # Feeds the "Internet Bandwidth" panel. Runs a speedtest.net test every
+            # SPEEDTEST_INTERVAL seconds (vendor default 937); the module exits at
+            # once if SPEEDTEST_ENABLED is not "True".
+            speedtest:
+              enabled: true
+              imageSelector: image
+              env:
+                MODULE: SPEEDTEST
+                REDIS_URL: localhost
+                SPEEDTEST_ENABLED: "True"
+              probes:
+                liveness:
+                  enabled: false
+                readiness:
+                  enabled: false
+                startup:
+                  enabled: false
+            redis:
+              enabled: true
+              imageSelector: redisImage
+              probes:
+                liveness:
+                  enabled: false
+                readiness:
+                  enabled: false
+                startup:
+                  enabled: false
+    persistence:
+      app:
+        enabled: true
+        type: emptyDir
+        mountPath: /netprobe_lite
+        targetSelectAll: true
+      redis-data:
+        enabled: true
+        type: emptyDir
+        mountPath: /data
+        targetSelector:
+          main:
+            redis: {}
+    metrics:
+      main:
+        enabled: true
+        type: servicemonitor
+        endpoints:
+          - port: main
+            path: /metrics
+            interval: 30s
+            scrapeTimeout: 25s
