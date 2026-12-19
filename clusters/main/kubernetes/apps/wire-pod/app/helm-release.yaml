@@ -41,7 +41,7 @@ spec:
       repository: ghcr.io/kercre123/wire-pod
       # Upstream publishes no current semver image tags - pin main by digest,
       # Renovate raises a PR when the digest changes.
-      tag: main@sha256:b8ac0d5593704592eacedd293a864e0504f4974b44e64a4c56a6fae19857fb94
+      tag: main@sha256:f26498353277ef910f947323cc9ee6bf8e5e748f3cd630f060aab4cdf7706310
     securityContext:
       container:
         # start.sh refuses to run as non-root; entrypoint rewrites /opt/wire-pod
