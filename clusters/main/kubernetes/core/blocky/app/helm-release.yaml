@@ -110,16 +110,17 @@ spec:
     bootstrapDns:
       upstream: "1.1.1.1"
 
+    # Query log to the chart's CNPG database (type postgresql is the chart default);
+    # no backups, the data is only logs, kept 7 days
     queryLog:
-      type: ""
-
-    configmap:
-      dashboard:
-        enabled: false
-    # 25.x adds a CNPG database for the query log; logs stay on the console (queryLog.type "")
+      logRetentionDays: 7
+    # 25.x dropped the label Grafana's datasource sidecar watches for
     secret:
       datasource:
-        enabled: false
+        labels:
+          grafana_datasource: "1"
     dependencies:
       postgresql:
-        enabled: false
+        operator:
+          monitoring:
+            enablePodMonitor: true
