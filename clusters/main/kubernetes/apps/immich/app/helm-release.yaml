@@ -89,7 +89,6 @@ spec:
           backups:
             enabled: true
             credentials: s3
-            revision: "6"
             scheduledBackups:
               - name: daily-backup
                 schedule: "0 15 0 * * *"
@@ -99,4 +98,3 @@ spec:
           recovery:
             method: object_store
             credentials: s3
-            revision: "6"
