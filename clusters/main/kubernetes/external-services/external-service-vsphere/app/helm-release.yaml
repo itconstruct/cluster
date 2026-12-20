@@ -59,6 +59,7 @@ spec:
           nginx.ingress.kubernetes.io/upstream-vhost: ${VSPHERE_IP}
           nginx.ingress.kubernetes.io/proxy-redirect-from: https://${VSPHERE_IP}/
           nginx.ingress.kubernetes.io/proxy-redirect-to: https://vsphere.${DOMAIN_0}/
+          gatus.home-operations.com/enabled: "false"
         hosts:
         - host: vsphere.${DOMAIN_0}
           paths:
