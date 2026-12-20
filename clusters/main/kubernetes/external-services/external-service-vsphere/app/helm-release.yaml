@@ -32,6 +32,10 @@ spec:
           main:
             port: 443
             protocol: https
+          vami:
+            enabled: true
+            port: 5480
+            protocol: https
         type: ExternalIP
     ingress:
       main:
@@ -59,6 +63,19 @@ spec:
         - host: vsphere.${DOMAIN_0}
           paths:
           - path: /websso
+        integrations:
+          certManager:
+            certificateIssuer: domain-0-le-prod
+            enabled: true
+      vami:
+        enabled: true
+        ingressClassName: internal
+        targetSelector:
+          main: vami
+        annotations:
+          nginx.ingress.kubernetes.io/backend-protocol: "HTTPS"
+        hosts:
+        - host: vami.${DOMAIN_0}
         integrations:
           certManager:
             certificateIssuer: domain-0-le-prod
