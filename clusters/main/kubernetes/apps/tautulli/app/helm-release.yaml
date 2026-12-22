@@ -5,9 +5,6 @@ kind: HelmRelease
 metadata:
   name: tautulli
   namespace: tautulli
-  annotations:
-    reconcile.fluxcd.io/requestedAt: "2026-12-22-unlock"
-    reconcile.fluxcd.io/forceAt: "2026-12-22-unlock"
 spec:
   interval: 15m
   timeout: 20m
