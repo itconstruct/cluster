@@ -32,6 +32,8 @@ spec:
       storageReservedPercentageForDefaultDisk: 10
       # Move a volume's last replica off a node before letting it drain (tuppr upgrades)
       nodeDrainPolicy: block-for-eviction-if-contains-last-replica
+      # Move volumes to the new engine after a chart upgrade, one per node at a time
+      concurrentAutomaticEngineUpgradePerNodeLimit: 1
       # v2DataEngine: true
     persistence:
       # Set to false to pick another CSI as default
