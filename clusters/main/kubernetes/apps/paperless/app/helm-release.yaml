@@ -74,12 +74,9 @@ spec:
           monitoring:
             enablePodMonitor: true
           mode: recovery
-          # revision "1": PG18 (pg_upgrade gives a new system ID) archives to a fresh
-          # serverName path; dropped again once the old PG16 folder is deleted
           backups:
             enabled: true
             credentials: s3
-            revision: "1"
             scheduledBackups:
               - name: daily-backup
                 schedule: "25 12 0 * * *"
@@ -89,7 +86,6 @@ spec:
           recovery:
             method: object_store
             credentials: s3
-            revision: "1"
     workload:
       main:
         podSpec:
