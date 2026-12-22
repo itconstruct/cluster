@@ -20,6 +20,7 @@ resources:
   - bichon/ks.yaml
   - nextcloud/ks.yaml
   - paperless/ks.yaml
+  - paperless-pg18-restore-test/ks.yaml
   - immich/ks.yaml
     #- hass/ks.yaml
   - wire-pod/ks.yaml
