@@ -19,7 +19,7 @@ spec:
   values:
     image:
       repository: docker.io/plaintextpackets/netprobe
-      tag: v1.4.0@sha256:139ed2dcb004324ef7a8d24bbfdd252bfba0012aa2b70575ca92cc38cd2afd56
+      tag: v1.4.4@sha256:ca4b5ce3f436fbdec3fe0ce9a30004fdde2628549dc6f4d99de304e8424ca7ea
     gitImage:
       repository: docker.io/alpine/git
       tag: v2.56.1@sha256:9715cfe170c5ace9f686bf65e325bca30296b8ad7ba20a910e4db2df17a224d5
