@@ -107,6 +107,8 @@ spec:
       mapping:
         - domain: ${DOMAIN_1}
           dnsserver: 192.168.1.81
+        - domain: ${DOMAIN_2}
+          dnsserver: 192.168.1.32
     bootstrapDns:
       upstream: "1.1.1.1"
 
