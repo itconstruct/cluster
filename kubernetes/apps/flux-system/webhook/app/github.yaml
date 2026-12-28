@@ -28,6 +28,9 @@ kind: HTTPRoute
 metadata:
   name: github-webhook
   namespace: flux-system
+  annotations:
+    gatus.home-operations.com/endpoint: |-
+      conditions: ["[STATUS] == 404"]
 spec:
   parentRefs:
     - name: envoy-external

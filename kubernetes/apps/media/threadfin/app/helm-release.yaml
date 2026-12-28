@@ -1,0 +1,55 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: threadfin
+  namespace: threadfin
+spec:
+  interval: 1h
+  # The default 5 minutes is too short for a database or a restore
+  timeout: 20m
+  chart:
+    spec:
+      chart: threadfin
+      version: 5.2.0
+      sourceRef:
+        kind: HelmRepository
+        name: truecharts
+        namespace: flux-system
+  values:
+    service:
+      main:
+        type: LoadBalancer
+        loadBalancerIP: "${THREADFIN_IP}"
+        integrations:
+          metallb:
+            enabled: true
+    route:
+      main:
+        enabled: true
+        gateway: envoy-internal
+        gatewayNamespace: envoy-gateway
+        hostnames:
+          - threadfin.${DOMAIN_0}
+    credentials:
+      s3:
+        type: s3
+        url: "${S3URL}"
+        bucket: "${S3PREFIX}-threadfin"
+        accessKey: "${S3ID}"
+        secretKey: "${S3KEY}"
+        encrKey: "${S3KEY}"
+    persistence:
+      config:
+        enabled: true
+        volsync:
+          - name: b2
+            type: restic
+            credentials: s3
+            dest:
+              enabled: true
+              cacheCapacity: 1Gi
+            src:
+              enabled: false
+              cacheCapacity: 1Gi
+              trigger:
+                schedule: 40 16 * * *

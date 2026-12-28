@@ -47,6 +47,14 @@ kind: Gateway
 metadata:
   name: envoy-external
   namespace: envoy-gateway
+  annotations:
+    # Gatus uses this for every route on this gateway
+    gatus.home-operations.com/endpoint: |
+      group: external
+      client:
+        dns-resolver: "tcp://1.1.1.1:53"
+      alerts:
+        - type: discord
 spec:
   gatewayClassName: envoy
   infrastructure:
@@ -79,6 +87,14 @@ kind: Gateway
 metadata:
   name: envoy-internal
   namespace: envoy-gateway
+  annotations:
+    # Gatus uses this for every route on this gateway
+    gatus.home-operations.com/endpoint: |
+      group: internal
+      client:
+        dns-resolver: "tcp://blocky-dns.blocky.svc.cluster.local:53"
+      alerts:
+        - type: discord
 spec:
   gatewayClassName: envoy
   infrastructure:
@@ -189,6 +205,8 @@ kind: HTTPRoute
 metadata:
   name: https-redirect
   namespace: envoy-gateway
+  annotations:
+    gatus.home-operations.com/enabled: "false"
 spec:
   parentRefs:
     - name: envoy-external

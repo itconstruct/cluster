@@ -1,0 +1,38 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: guides
+  namespace: guides
+spec:
+  interval: 1h
+  chart:
+    spec:
+      chart: static-web-server
+      version: 10.2.1
+      sourceRef:
+        kind: HelmRepository
+        name: truecharts
+        namespace: flux-system
+  values:
+    persistence:
+      config:
+        enabled: false
+    route:
+      main:
+        enabled: true
+        gateway: envoy-internal
+        gatewayNamespace: envoy-gateway
+        hostnames:
+          - guides.${DOMAIN_0}
+    image:
+      repository: ghcr.io/itconstruct/guides
+      tag: 0.3.0@sha256:5b6bf9fc670bbe121181a12113f50783098b4f7185cde17cecbc9a9264f130f3
+    imagePullSecret:
+      ghcr:
+        enabled: true
+        data:
+          registry: ghcr.io
+          username: "${GHCR_USER}"
+          password: "${GHCR_PAT}"
+          email: "${DOMAIN_0_EMAIL}"
+        targetSelectAll: true
