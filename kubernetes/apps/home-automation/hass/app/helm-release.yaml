@@ -62,6 +62,8 @@ spec:
     dependencies:
       postgresql:
         operator:
+          # The backup is from version 16. Remove after the restore to upgrade.
+          pgVersion: 16
           mode: recovery
           backups:
             enabled: false
