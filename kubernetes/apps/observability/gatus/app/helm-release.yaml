@@ -1,0 +1,142 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: gatus
+  namespace: gatus
+spec:
+  interval: 1h
+  # The default 5 minutes is too short for a database or a restore
+  timeout: 20m
+  chart:
+    spec:
+      chart: gatus
+      version: 6.2.0
+      sourceRef:
+        kind: HelmRepository
+        name: truecharts
+        namespace: flux-system
+  values:
+    portal:
+      open:
+        enabled: false
+    route:
+      main:
+        enabled: true
+        gateway: envoy-external
+        gatewayNamespace: envoy-gateway
+        hostnames:
+          - status.${DOMAIN_0}
+        integrations:
+          homepage:
+            enabled: true
+            group: Monitoring
+            widget:
+              type: gatus
+              url: http://gatus.gatus.svc.cluster.local:8080
+    metrics:
+      main:
+        enabled: true
+        type: "servicemonitor"
+        endpoints:
+          - port: main
+            path: /metrics
+    dependencies:
+      postgresql:
+        operator:
+          monitoring:
+            enablePodMonitor: true
+    sidecar:
+      enable: true
+      enableService: true
+      enableHttproute: true
+      autoHttproute: true
+    configmap:
+      config:
+        enabled: true
+        data:
+          config.yaml: |
+            storage:
+              type: postgres
+              # GATUS_DB_URL comes from the chart's postgresql secret; $$ stops Flux substitution
+              path: "$${GATUS_DB_URL}?client_encoding=utf8"
+
+            ui:
+              title: Status | Gatus
+              header: Status
+              logo: https://avatars.githubusercontent.com/u/555142
+              link: https://github.com/itconstruct
+              buttons:
+                - name: Github
+                  link: https://github.com/itconstruct
+                - name: TalosCluster
+                  link: https://github.com/itconstruct/cluster
+            metrics: true
+            alerting:
+              discord:
+                webhook-url: ${GATUS_WEBHOOK}
+                default-alert:
+                  description: "health check failed"
+                  send-on-resolved: true
+                overrides:
+                  - group: "buddy"
+                    webhook-url: ${GATUS_BUDDY_ALERT_WEBHOOK}
+            endpoints:
+              - name: Cloudflare
+                group: connectivity
+                url: icmp://1.1.1.1
+                interval: 60s
+                conditions:
+                  - "[CONNECTED] == true"
+                alerts:
+                  - type: discord
+              - name: Google
+                group: connectivity
+                url: icmp://8.8.8.8
+                interval: 60s
+                conditions:
+                  - "[CONNECTED] == true"
+                alerts:
+                  - type: discord
+              - name: Quad9
+                group: connectivity
+                url: icmp://9.9.9.9
+                interval: 60s
+                conditions:
+                  - "[CONNECTED] == true"
+                alerts:
+                  - type: discord
+            ### BUDDY ENDPOINTS
+              - name: Status Page (Buddy)
+                group: buddy
+                url: https://${GATUS_BUDDY_STATUS_HOSTNAME}
+                interval: 60s
+                ui:
+                  hide-url: true
+                  hide-hostname: true
+                conditions:
+                  - "[STATUS] == 200"
+                  - "[BODY].status == UP"
+                alerts:
+                  - type: discord
+                    minimum-reminder-interval: 12h
+              - name: Ping (Buddy)
+                group: buddy
+                url: icmp://${GATUS_BUDDY_DDNS_HOSTNAME}
+                interval: 1m
+                ui:
+                  hide-url: true
+                  hide-hostname: true
+                conditions:
+                  - "[CONNECTED] == true"
+                alerts:
+                  - type: discord
+                    minimum-reminder-interval: 12h
+            external-endpoints:
+              - name: Heartbeat (Buddy)
+                group: buddy
+                token: ${GATUS_BUDDY_HEARTBEAT_TOKEN}
+                heartbeat:
+                  interval: 5m
+                alerts:
+                  - type: discord
+                    minimum-reminder-interval: 12h

@@ -1,0 +1,69 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: bichon
+  namespace: bichon
+spec:
+  interval: 1h
+  # The default 5 minutes is too short for a database or a restore
+  timeout: 20m
+  chart:
+    spec:
+      chart: app-template
+      version: 22.2.0
+      sourceRef:
+        kind: HelmRepository
+        name: truecharts
+        namespace: flux-system
+  values:
+    route:
+      main:
+        enabled: true
+        gateway: envoy-internal
+        gatewayNamespace: envoy-gateway
+        hostnames:
+          - bichon.${DOMAIN_0}
+    credentials:
+      s3:
+        type: s3
+        url: "${S3URL}"
+        bucket: "${S3PREFIX}-bichon"
+        accessKey: "${S3ID}"
+        secretKey: "${S3KEY}"
+        encrKey: "${S3KEY}"
+    image:
+      repository: rustmailer/bichon
+      pullPolicy: IfNotPresent
+      tag: 2.4.10
+    service:
+      main:
+        type: ClusterIP
+        ports:
+          main:
+            port: 15630
+            targetPort: 15630
+    persistence:
+      data:
+        enabled: true
+        mountPath: /data
+        volsync:
+          - name: data
+            type: restic
+            credentials: s3
+            dest:
+              enabled: true
+            src:
+              enabled: false
+              trigger:
+                schedule: "40 7 * * *"
+    workload:
+      main:
+        podSpec:
+          containers:
+            main:
+              env:
+                BICHON_LOG_LEVEL: info
+                BICHON_CORS_ORIGINS: "https://bichon.${DOMAIN_0}"
+                BICHON_ENABLE_ACCESS_TOKEN: "true"
+                BICHON_ENCRYPT_PASSWORD: "${BICHON_ENCRYPTION_PASS}"
+                BICHON_ROOT_DIR: "{{ .Values.persistence.data.mountPath }}"

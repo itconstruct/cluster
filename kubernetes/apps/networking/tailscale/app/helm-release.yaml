@@ -1,0 +1,24 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: tailscale
+  namespace: tailscale
+spec:
+  interval: 1h
+  chart:
+    spec:
+      chart: tailscale
+      version: 14.3.1
+      sourceRef:
+        kind: HelmRepository
+        name: truecharts
+        namespace: flux-system
+  values:
+    TZ: Australia/Sydney
+    tailscale:
+      authkey: ${TAILSCALE_AUTH_KEY}
+      auth_once: false
+      accept_dns: true
+      routes: 192.168.1.0/24
+      advertise_as_exit_node: true
+      hostname: "${TAILSCALE_HOSTNAME}"

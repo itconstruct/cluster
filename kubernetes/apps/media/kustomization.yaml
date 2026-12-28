@@ -1,0 +1,12 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  # - calibre/ks.yaml # batch 2
+  # - calibre-web/ks.yaml # batch 2
+  # - gaps/ks.yaml # batch 2
+  # - immich/ks.yaml # batch 3
+  - metube/ks.yaml
+  # - prowlarr/ks.yaml # batch 2
+  # - sabnzbd/ks.yaml # batch 2
+  - tautulli/ks.yaml
+  # - threadfin/ks.yaml # batch 2
