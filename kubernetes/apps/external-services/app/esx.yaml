@@ -1,0 +1,61 @@
+---
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: Backend
+metadata:
+  name: esx
+  namespace: external-service
+spec:
+  endpoints:
+    - ip:
+        address: ${ESX_IP}
+        port: 443
+  # The device has its own certificate, not one we can check
+  tls:
+    insecureSkipVerify: true
+    alpnProtocols:
+      - http/1.1
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: esx
+  namespace: external-service
+spec:
+  parentRefs:
+    - name: envoy-internal
+      namespace: envoy-gateway
+      sectionName: https
+  hostnames:
+    - esx.${DOMAIN_0}
+  rules:
+    - backendRefs:
+        - group: gateway.envoyproxy.io
+          kind: Backend
+          name: esx
+---
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: Backend
+metadata:
+  name: esx-nfc
+  namespace: external-service
+spec:
+  endpoints:
+    - ip:
+        address: ${ESX_IP}
+        port: 902
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: TCPRoute
+metadata:
+  name: esx-nfc
+  namespace: external-service
+spec:
+  parentRefs:
+    - name: envoy-internal
+      namespace: envoy-gateway
+      sectionName: esx-nfc
+  rules:
+    - backendRefs:
+        - group: gateway.envoyproxy.io
+          kind: Backend
+          name: esx-nfc

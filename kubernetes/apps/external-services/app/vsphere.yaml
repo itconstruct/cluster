@@ -1,0 +1,68 @@
+---
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: Backend
+metadata:
+  name: vsphere
+  namespace: external-service
+spec:
+  endpoints:
+    - ip:
+        address: ${VSPHERE_IP}
+        port: 443
+  # The device has its own certificate, not one we can check
+  tls:
+    insecureSkipVerify: true
+    alpnProtocols:
+      - http/1.1
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: vsphere
+  namespace: external-service
+spec:
+  parentRefs:
+    - name: envoy-internal
+      namespace: envoy-gateway
+      sectionName: https
+  hostnames:
+    - vsphere.${DOMAIN_0}
+  rules:
+    - backendRefs:
+        - group: gateway.envoyproxy.io
+          kind: Backend
+          name: vsphere
+---
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: Backend
+metadata:
+  name: vami
+  namespace: external-service
+spec:
+  endpoints:
+    - ip:
+        address: ${VSPHERE_IP}
+        port: 5480
+  # The device has its own certificate, not one we can check
+  tls:
+    insecureSkipVerify: true
+    alpnProtocols:
+      - http/1.1
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: vami
+  namespace: external-service
+spec:
+  parentRefs:
+    - name: envoy-internal
+      namespace: envoy-gateway
+      sectionName: https
+  hostnames:
+    - vami.${DOMAIN_0}
+  rules:
+    - backendRefs:
+        - group: gateway.envoyproxy.io
+          kind: Backend
+          name: vami
