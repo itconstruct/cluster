@@ -1,0 +1,20 @@
+# Example values for the PR checks. They stand in for cluster-secrets, which the
+# checks can't decrypt. Never put real values here.
+apiVersion: v1
+kind: Secret
+metadata:
+  name: cluster-secrets
+  namespace: flux-system
+stringData:
+  BLOCKY_IP: 192.0.2.10
+  DISCORD_WEBHOOK: https://discord.example.com
+  DOMAIN_0: example.com
+  DOMAIN_0_CLOUDFLARE_TOKEN: example
+  DOMAIN_0_EMAIL: admin@example.com
+  DOMAIN_1: one.example.com
+  DOMAIN_2: two.example.com
+  ENVOY_EXTERNAL_IP: 192.0.2.11
+  ENVOY_INTERNAL_IP: 192.0.2.12
+  GITHUB_WEBHOOK_TOKEN: example
+  METALLB_RANGE: 192.0.2.10-192.0.2.19
+  PODNET: 10.0.0.0/16
