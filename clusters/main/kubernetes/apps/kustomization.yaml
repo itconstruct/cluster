@@ -14,6 +14,7 @@ resources:
   - myspeed/ks.yaml
   - tailscale/ks.yaml
   - bytestash/ks.yaml
+  - bytestash-restore-test/ks.yaml
   - grafana/ks.yaml
   - netprobe/ks.yaml
     # - open-archiver/ks.yaml
