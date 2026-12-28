@@ -1,9 +1,9 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
-  - gatus/ks.yaml
-  - grafana/ks.yaml
+  # - gatus/ks.yaml # batch 2
+  # - grafana/ks.yaml # batch 3
   - headlamp/ks.yaml
   - kube-prometheus-stack/ks.yaml
-  - myspeed/ks.yaml
-  - netprobe/ks.yaml
+  # - myspeed/ks.yaml # batch 2
+  # - netprobe/ks.yaml # batch 2
