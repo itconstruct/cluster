@@ -29,7 +29,7 @@ spec:
           - host: guides.${DOMAIN_0}
     image:
       repository: ghcr.io/itconstruct/guides
-      tag: 0.2.0@sha256:1c23cb2223780ad24a435dea8759c3dbbe7127db91fdfd3809a944f1f7cbe4ad
+      tag: 0.3.0@sha256:5b6bf9fc670bbe121181a12113f50783098b4f7185cde17cecbc9a9264f130f3
     imagePullSecret:
       ghcr:
         enabled: true
