@@ -1,0 +1,54 @@
+# Temporary: restores ByteStash's volume from B2 into a separate copy, before the ClusterTool 5 rebuild.
+# Backups are off, so it never writes a backup to the bucket. Delete this app afterwards.
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  # Must match the live app: the release name is part of the backup's path
+  name: bytestash
+  namespace: bytestash-restore-test
+spec:
+  interval: 15m
+  timeout: 30m
+  chart:
+    spec:
+      chart: bytestash
+      version: 5.2.1
+      sourceRef:
+        kind: HelmRepository
+        name: truecharts
+        namespace: flux-system
+  values:
+    ingress:
+      main:
+        enabled: true
+        ingressClassName: internal
+        integrations:
+          certManager:
+            enabled: true
+            certificateIssuer: domain-0-le-prod
+        hosts:
+          - host: bytestash-restore-test.${DOMAIN_0}
+    credentials:
+      s3:
+        type: s3
+        url: "${S3URL}"
+        bucket: "${S3PREFIX}-bytestash"
+        accessKey: "${S3ID}"
+        secretKey: "${S3KEY}"
+        encrKey: "${S3KEY}"
+    persistence:
+      data:
+        size: 10Gi
+        volsync:
+          - name: snippets
+            type: restic
+            credentials: s3
+            dest:
+              enabled: true
+              cacheCapacity: 5Gi
+            src:
+              enabled: false
+    secret:
+      env-secrets:
+        data:
+          JWT_SECRET: "${BYTESTASH_JWT}"
