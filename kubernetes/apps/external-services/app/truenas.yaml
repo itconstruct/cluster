@@ -1,0 +1,88 @@
+---
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: Backend
+metadata:
+  name: truenas
+  namespace: external-service
+spec:
+  endpoints:
+    - ip:
+        address: ${NAS_IP}
+        port: 443
+  # The device has its own certificate, not one we can check
+  tls:
+    insecureSkipVerify: true
+    alpnProtocols:
+      - http/1.1
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: truenas
+  namespace: external-service
+spec:
+  parentRefs:
+    - name: envoy-internal
+      namespace: envoy-gateway
+      sectionName: https
+  hostnames:
+    - truenas.${DOMAIN_0}
+  rules:
+    - backendRefs:
+        - group: gateway.envoyproxy.io
+          kind: Backend
+          name: truenas
+---
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: Backend
+metadata:
+  name: truenas-smb
+  namespace: external-service
+spec:
+  endpoints:
+    - ip:
+        address: ${NAS_IP}
+        port: 445
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: TCPRoute
+metadata:
+  name: truenas-smb
+  namespace: external-service
+spec:
+  parentRefs:
+    - name: envoy-internal
+      namespace: envoy-gateway
+      sectionName: smb
+  rules:
+    - backendRefs:
+        - group: gateway.envoyproxy.io
+          kind: Backend
+          name: truenas-smb
+---
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: Backend
+metadata:
+  name: truenas-nfs
+  namespace: external-service
+spec:
+  endpoints:
+    - ip:
+        address: ${NAS_IP}
+        port: 2049
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: TCPRoute
+metadata:
+  name: truenas-nfs
+  namespace: external-service
+spec:
+  parentRefs:
+    - name: envoy-internal
+      namespace: envoy-gateway
+      sectionName: nfs
+  rules:
+    - backendRefs:
+        - group: gateway.envoyproxy.io
+          kind: Backend
+          name: truenas-nfs
