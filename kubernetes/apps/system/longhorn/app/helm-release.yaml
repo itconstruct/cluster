@@ -1,0 +1,34 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: longhorn
+  namespace: longhorn-system
+spec:
+  interval: 1h
+  releaseName: longhorn
+  chart:
+    spec:
+      chart: longhorn
+      version: 1.13.1
+      sourceRef:
+        kind: HelmRepository
+        name: home-ops-mirror
+        namespace: flux-system
+  values:
+    defaultSettings:
+      # Matches the Talos UserVolumeConfig named longhorn.
+      defaultDataPath: /var/mnt/longhorn
+      # Overprovisioning might be needed when using volsync
+      storageOverProvisioningPercentage: "100000"
+      storageReservedPercentageForDefaultDisk: "10"
+      # Move a volume's last replica off a node before letting it drain (tuppr upgrades)
+      nodeDrainPolicy: block-for-eviction-if-contains-last-replica
+      # Move volumes to the new engine after a chart upgrade, one per node at a time
+      concurrentAutomaticEngineUpgradePerNodeLimit: "1"
+    httproute:
+      enabled: true
+      parentRefs:
+        - name: envoy-internal
+          namespace: envoy-gateway
+      hostnames:
+        - longhorn.${DOMAIN_0}
