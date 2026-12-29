@@ -19,7 +19,7 @@ spec:
       tag: v1.4.4@sha256:ca4b5ce3f436fbdec3fe0ce9a30004fdde2628549dc6f4d99de304e8424ca7ea
     gitImage:
       repository: docker.io/alpine/git
-      tag: v2.56.1@sha256:9715cfe170c5ace9f686bf65e325bca30296b8ad7ba20a910e4db2df17a224d5
+      tag: v2.56.1@sha256:6b1d697616ee661cada7b2eb3e46202087ccb6aa14cdee2b316b3cf0f2930d06
     redisImage:
       repository: docker.io/library/redis
       tag: 8.12.2@sha256:1a83f8503a70bf0197c8a1dbf96a12ade5954714e9170955cc6e9159431b7a71
