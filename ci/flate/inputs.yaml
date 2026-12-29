@@ -6,7 +6,6 @@ metadata:
   name: cluster-secrets
   namespace: flux-system
 stringData:
-  BICHON_ENCRYPTION_PASS: example
   BLOCKY_IP: 192.0.2.10
   BYTESTASH_JWT: example
   CLOUDFLARE_TUNNEL_TOKEN: example
