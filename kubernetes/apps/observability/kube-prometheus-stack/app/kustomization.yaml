@@ -5,3 +5,4 @@ components:
 resources:
   - namespace.yaml
   - helm-release.yaml
+  - backup.yaml
