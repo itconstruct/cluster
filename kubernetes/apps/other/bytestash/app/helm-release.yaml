@@ -41,7 +41,7 @@ spec:
               enabled: true
               cacheCapacity: 5Gi
             src:
-              enabled: false
+              enabled: true
               cacheCapacity: 5Gi
               trigger:
                 schedule: "30 14 * * *"  # 01:30 AEDT / 00:30 AEST

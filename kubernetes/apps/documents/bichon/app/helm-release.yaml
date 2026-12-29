@@ -53,6 +53,7 @@ spec:
             dest:
               enabled: true
             src:
+              # Off: Bichon is empty, and new backups would push out the old ones
               enabled: false
               trigger:
                 schedule: "40 7 * * *"
