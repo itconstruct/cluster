@@ -13,6 +13,14 @@ spec:
         kind: HelmRepository
         name: truecharts
         namespace: flux-system
+  driftDetection:
+    ignore:
+      # Tailscale deletes the key once it has logged in
+      - paths:
+          - /data/authkey
+        target:
+          kind: Secret
+          name: tailscale-tailscale-secret
   values:
     TZ: Australia/Sydney
     tailscale:

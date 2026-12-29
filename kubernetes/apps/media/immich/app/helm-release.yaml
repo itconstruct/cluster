@@ -39,10 +39,23 @@ spec:
         accessKey: "${S3ID}"
         secretKey: "${S3KEY}"
         encrKey: "${S3KEY}"
+    workload:
+      main:
+        podSpec:
+          initContainers:
+            # Immich will not start without this file, and a new backups volume is empty
+            backups-marker:
+              enabled: true
+              type: init
+              imageSelector: image
+              command: [touch, /usr/src/app/upload/backups/.immich]
     persistence:
       # Keep backups with the rest of the media; the chart now defaults to /data/backups
       backups:
         mountPath: /usr/src/app/upload/backups
+        targetSelector:
+          main:
+            backups-marker: {}
       library:
         type: nfs
         server: "${NAS_IP}"
@@ -75,7 +88,7 @@ spec:
             enablePodMonitor: true
           mode: recovery
           backups:
-            enabled: false
+            enabled: true
             credentials: s3
             scheduledBackups:
               - name: daily-backup

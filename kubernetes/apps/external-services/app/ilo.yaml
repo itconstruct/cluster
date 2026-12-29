@@ -14,6 +14,9 @@ spec:
     insecureSkipVerify: true
     alpnProtocols:
       - http/1.1
+    # The iLO only accepts this curve, and Envoy does not offer it by default
+    ecdhCurves:
+      - P-384
 ---
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute

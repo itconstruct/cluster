@@ -52,7 +52,7 @@ spec:
             enablePodMonitor: true
           mode: recovery
           backups:
-            enabled: false
+            enabled: true
             credentials: s3
             scheduledBackups:
               - name: daily-backup
@@ -77,6 +77,6 @@ spec:
             dest:
               enabled: true
             src:
-              enabled: false
+              enabled: true
               trigger:
                 schedule: 20 17 * * *

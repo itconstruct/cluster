@@ -51,7 +51,7 @@ spec:
               enabled: true
               cacheCapacity: 10Gi
             src:
-              enabled: false
+              enabled: true
               cacheCapacity: 10Gi
               trigger:
                 schedule: 20 17 * * *
