@@ -4,5 +4,6 @@ components:
   - ../../../../components/discord-alerts
 resources:
   - namespace.yaml
+  - alertmanager-discord.yaml
   - helm-release.yaml
   - backup.yaml

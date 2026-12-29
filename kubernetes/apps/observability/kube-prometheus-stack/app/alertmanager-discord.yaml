@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: Secret
+metadata:
+  name: alertmanager-discord
+  namespace: kube-prometheus-stack
+stringData:
+  webhook-url: ${DISCORD_WEBHOOK}
