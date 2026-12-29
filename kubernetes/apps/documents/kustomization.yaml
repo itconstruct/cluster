@@ -3,5 +3,5 @@ kind: Kustomization
 resources:
   - bichon/ks.yaml
   - nextcloud/ks.yaml
-  # - open-archiver/ks.yaml # not in use, start it separately
+  - open-archiver/ks.yaml
   - paperless/ks.yaml
