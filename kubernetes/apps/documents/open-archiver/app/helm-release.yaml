@@ -15,6 +15,19 @@ spec:
         kind: HelmRepository
         name: truecharts
         namespace: flux-system
+  # The newest backup is incomplete. This picks the one before it and restores up
+  # to the last saved change. The chart has no setting for it. Remove after the restore.
+  postRenderers:
+    - kustomize:
+        patches:
+          - target:
+              kind: Cluster
+              name: open-archiver-app-template-cnpg-main
+            patch: |-
+              - op: add
+                path: /spec/bootstrap/recovery/recoveryTarget
+                value:
+                  targetLSN: 1/B4000E00
   values:
     route:
       main:
