@@ -19,7 +19,6 @@ spec:
   parentRefs:
     - name: envoy-internal
       namespace: envoy-gateway
-      sectionName: https
   hostnames:
     - sonarr.${DOMAIN_0}
   rules:

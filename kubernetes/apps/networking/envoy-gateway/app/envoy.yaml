@@ -48,6 +48,8 @@ metadata:
   name: envoy-external
   namespace: envoy-gateway
   annotations:
+    # Requests a certificate for each listener with a hostname
+    cert-manager.io/cluster-issuer: domain-0-le-prod
     # Gatus uses this for every route on this gateway
     gatus.home-operations.com/endpoint: |
       group: external
@@ -71,6 +73,7 @@ spec:
       allowedRoutes:
         namespaces:
           from: Same
+    # Serves an address until its own certificate is issued
     - name: https
       protocol: HTTPS
       port: 443
@@ -81,6 +84,26 @@ spec:
         certificateRefs:
           - kind: Secret
             name: certificate-issuer-domain-0-wildcard
+    - name: flux-webhook
+      hostname: flux-webhook.${DOMAIN_0}
+      protocol: HTTPS
+      port: 443
+      allowedRoutes:
+        namespaces:
+          from: All
+      tls:
+        certificateRefs:
+          - name: flux-webhook-tls
+    - name: status
+      hostname: status.${DOMAIN_0}
+      protocol: HTTPS
+      port: 443
+      allowedRoutes:
+        namespaces:
+          from: All
+      tls:
+        certificateRefs:
+          - name: status-tls
 ---
 apiVersion: gateway.networking.k8s.io/v1
 kind: Gateway
@@ -88,6 +111,8 @@ metadata:
   name: envoy-internal
   namespace: envoy-gateway
   annotations:
+    # Requests a certificate for each listener with a hostname
+    cert-manager.io/cluster-issuer: domain-0-le-prod
     # Gatus uses this for every route on this gateway
     gatus.home-operations.com/endpoint: |
       group: internal
@@ -111,6 +136,7 @@ spec:
       allowedRoutes:
         namespaces:
           from: Same
+    # Serves an address until its own certificate is issued
     - name: https
       protocol: HTTPS
       port: 443
@@ -121,6 +147,386 @@ spec:
         certificateRefs:
           - kind: Secret
             name: certificate-issuer-domain-0-wildcard
+    - name: archiver
+      hostname: archiver.${DOMAIN_0}
+      protocol: HTTPS
+      port: 443
+      allowedRoutes:
+        namespaces:
+          from: All
+      tls:
+        certificateRefs:
+          - name: archiver-tls
+    - name: bichon
+      hostname: bichon.${DOMAIN_0}
+      protocol: HTTPS
+      port: 443
+      allowedRoutes:
+        namespaces:
+          from: All
+      tls:
+        certificateRefs:
+          - name: bichon-tls
+    - name: blocky
+      hostname: blocky.${DOMAIN_0}
+      protocol: HTTPS
+      port: 443
+      allowedRoutes:
+        namespaces:
+          from: All
+      tls:
+        certificateRefs:
+          - name: blocky-tls
+    - name: bytestash
+      hostname: bytestash.${DOMAIN_0}
+      protocol: HTTPS
+      port: 443
+      allowedRoutes:
+        namespaces:
+          from: All
+      tls:
+        certificateRefs:
+          - name: bytestash-tls
+    - name: calibre-web
+      hostname: calibre-web.${DOMAIN_0}
+      protocol: HTTPS
+      port: 443
+      allowedRoutes:
+        namespaces:
+          from: All
+      tls:
+        certificateRefs:
+          - name: calibre-web-tls
+    - name: calibre
+      hostname: calibre.${DOMAIN_0}
+      protocol: HTTPS
+      port: 443
+      allowedRoutes:
+        namespaces:
+          from: All
+      tls:
+        certificateRefs:
+          - name: calibre-tls
+    - name: cloud
+      hostname: cloud.${DOMAIN_0}
+      protocol: HTTPS
+      port: 443
+      allowedRoutes:
+        namespaces:
+          from: All
+      tls:
+        certificateRefs:
+          - name: cloud-tls
+    - name: esx
+      hostname: esx.${DOMAIN_0}
+      protocol: HTTPS
+      port: 443
+      allowedRoutes:
+        namespaces:
+          from: All
+      tls:
+        certificateRefs:
+          - name: esx-tls
+    - name: gaps
+      hostname: gaps.${DOMAIN_0}
+      protocol: HTTPS
+      port: 443
+      allowedRoutes:
+        namespaces:
+          from: All
+      tls:
+        certificateRefs:
+          - name: gaps-tls
+    - name: grafana
+      hostname: grafana.${DOMAIN_0}
+      protocol: HTTPS
+      port: 443
+      allowedRoutes:
+        namespaces:
+          from: All
+      tls:
+        certificateRefs:
+          - name: grafana-tls
+    - name: guides
+      hostname: guides.${DOMAIN_0}
+      protocol: HTTPS
+      port: 443
+      allowedRoutes:
+        namespaces:
+          from: All
+      tls:
+        certificateRefs:
+          - name: guides-tls
+    - name: hass
+      hostname: hass.${DOMAIN_0}
+      protocol: HTTPS
+      port: 443
+      allowedRoutes:
+        namespaces:
+          from: All
+      tls:
+        certificateRefs:
+          - name: hass-tls
+    - name: headlamp
+      hostname: headlamp.${DOMAIN_0}
+      protocol: HTTPS
+      port: 443
+      allowedRoutes:
+        namespaces:
+          from: All
+      tls:
+        certificateRefs:
+          - name: headlamp-tls
+    - name: home
+      hostname: home.${DOMAIN_0}
+      protocol: HTTPS
+      port: 443
+      allowedRoutes:
+        namespaces:
+          from: All
+      tls:
+        certificateRefs:
+          - name: home-tls
+    - name: home-code
+      hostname: home.code.${DOMAIN_0}
+      protocol: HTTPS
+      port: 443
+      allowedRoutes:
+        namespaces:
+          from: All
+      tls:
+        certificateRefs:
+          - name: home-code-tls
+    - name: ilo
+      hostname: ilo.${DOMAIN_0}
+      protocol: HTTPS
+      port: 443
+      allowedRoutes:
+        namespaces:
+          from: All
+      tls:
+        certificateRefs:
+          - name: ilo-tls
+    - name: it
+      hostname: it.${DOMAIN_0}
+      protocol: HTTPS
+      port: 443
+      allowedRoutes:
+        namespaces:
+          from: All
+      tls:
+        certificateRefs:
+          - name: it-tls
+    - name: jetkvm
+      hostname: jetkvm.${DOMAIN_0}
+      protocol: HTTPS
+      port: 443
+      allowedRoutes:
+        namespaces:
+          from: All
+      tls:
+        certificateRefs:
+          - name: jetkvm-tls
+    - name: longhorn
+      hostname: longhorn.${DOMAIN_0}
+      protocol: HTTPS
+      port: 443
+      allowedRoutes:
+        namespaces:
+          from: All
+      tls:
+        certificateRefs:
+          - name: longhorn-tls
+    - name: metube
+      hostname: metube.${DOMAIN_0}
+      protocol: HTTPS
+      port: 443
+      allowedRoutes:
+        namespaces:
+          from: All
+      tls:
+        certificateRefs:
+          - name: metube-tls
+    - name: myspeed
+      hostname: myspeed.${DOMAIN_0}
+      protocol: HTTPS
+      port: 443
+      allowedRoutes:
+        namespaces:
+          from: All
+      tls:
+        certificateRefs:
+          - name: myspeed-tls
+    - name: paperless
+      hostname: paperless.${DOMAIN_0}
+      protocol: HTTPS
+      port: 443
+      allowedRoutes:
+        namespaces:
+          from: All
+      tls:
+        certificateRefs:
+          - name: paperless-tls
+    - name: pgadmin
+      hostname: pgadmin.${DOMAIN_0}
+      protocol: HTTPS
+      port: 443
+      allowedRoutes:
+        namespaces:
+          from: All
+      tls:
+        certificateRefs:
+          - name: pgadmin-tls
+    - name: photos
+      hostname: photos.${DOMAIN_0}
+      protocol: HTTPS
+      port: 443
+      allowedRoutes:
+        namespaces:
+          from: All
+      tls:
+        certificateRefs:
+          - name: photos-tls
+    - name: plex
+      hostname: plex.${DOMAIN_0}
+      protocol: HTTPS
+      port: 443
+      allowedRoutes:
+        namespaces:
+          from: All
+      tls:
+        certificateRefs:
+          - name: plex-tls
+    - name: prometheus
+      hostname: prometheus.${DOMAIN_0}
+      protocol: HTTPS
+      port: 443
+      allowedRoutes:
+        namespaces:
+          from: All
+      tls:
+        certificateRefs:
+          - name: prometheus-tls
+    - name: prowlarr
+      hostname: prowlarr.${DOMAIN_0}
+      protocol: HTTPS
+      port: 443
+      allowedRoutes:
+        namespaces:
+          from: All
+      tls:
+        certificateRefs:
+          - name: prowlarr-tls
+    - name: radarr
+      hostname: radarr.${DOMAIN_0}
+      protocol: HTTPS
+      port: 443
+      allowedRoutes:
+        namespaces:
+          from: All
+      tls:
+        certificateRefs:
+          - name: radarr-tls
+    - name: router
+      hostname: router.${DOMAIN_0}
+      protocol: HTTPS
+      port: 443
+      allowedRoutes:
+        namespaces:
+          from: All
+      tls:
+        certificateRefs:
+          - name: router-tls
+    - name: sabnzbd
+      hostname: sabnzbd.${DOMAIN_0}
+      protocol: HTTPS
+      port: 443
+      allowedRoutes:
+        namespaces:
+          from: All
+      tls:
+        certificateRefs:
+          - name: sabnzbd-tls
+    - name: siem-prod
+      hostname: siem-prod.${DOMAIN_0}
+      protocol: HTTPS
+      port: 443
+      allowedRoutes:
+        namespaces:
+          from: All
+      tls:
+        certificateRefs:
+          - name: siem-prod-tls
+    - name: sonarr
+      hostname: sonarr.${DOMAIN_0}
+      protocol: HTTPS
+      port: 443
+      allowedRoutes:
+        namespaces:
+          from: All
+      tls:
+        certificateRefs:
+          - name: sonarr-tls
+    - name: tautulli
+      hostname: tautulli.${DOMAIN_0}
+      protocol: HTTPS
+      port: 443
+      allowedRoutes:
+        namespaces:
+          from: All
+      tls:
+        certificateRefs:
+          - name: tautulli-tls
+    - name: threadfin
+      hostname: threadfin.${DOMAIN_0}
+      protocol: HTTPS
+      port: 443
+      allowedRoutes:
+        namespaces:
+          from: All
+      tls:
+        certificateRefs:
+          - name: threadfin-tls
+    - name: truenas
+      hostname: truenas.${DOMAIN_0}
+      protocol: HTTPS
+      port: 443
+      allowedRoutes:
+        namespaces:
+          from: All
+      tls:
+        certificateRefs:
+          - name: truenas-tls
+    - name: vami
+      hostname: vami.${DOMAIN_0}
+      protocol: HTTPS
+      port: 443
+      allowedRoutes:
+        namespaces:
+          from: All
+      tls:
+        certificateRefs:
+          - name: vami-tls
+    - name: vsphere
+      hostname: vsphere.${DOMAIN_0}
+      protocol: HTTPS
+      port: 443
+      allowedRoutes:
+        namespaces:
+          from: All
+      tls:
+        certificateRefs:
+          - name: vsphere-tls
+    - name: wirepod
+      hostname: wirepod.${DOMAIN_0}
+      protocol: HTTPS
+      port: 443
+      allowedRoutes:
+        namespaces:
+          from: All
+      tls:
+        certificateRefs:
+          - name: wirepod-tls
     - name: smb
       protocol: TCP
       port: 445
