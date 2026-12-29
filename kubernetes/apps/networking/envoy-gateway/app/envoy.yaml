@@ -129,16 +129,6 @@ spec:
       tls:
         certificateRefs:
           - name: archiver-tls
-    - name: bichon
-      hostname: bichon.${DOMAIN_0}
-      protocol: HTTPS
-      port: 443
-      allowedRoutes:
-        namespaces:
-          from: All
-      tls:
-        certificateRefs:
-          - name: bichon-tls
     - name: blocky
       hostname: blocky.${DOMAIN_0}
       protocol: HTTPS
