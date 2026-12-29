@@ -19,7 +19,6 @@ spec:
   parentRefs:
     - name: envoy-internal
       namespace: envoy-gateway
-      sectionName: https
   hostnames:
     - jetkvm.${DOMAIN_0}
   rules:

@@ -58,10 +58,6 @@ spec:
           gatewayNamespace: envoy-gateway
           hostnames:
             - home.code.${DOMAIN_0}
-          integrations:
-            certManager:
-              enabled: true
-              certificateIssuer: domain-0-le-prod
     workload:
       main:
         podSpec:

@@ -24,7 +24,6 @@ spec:
   parentRefs:
     - name: envoy-internal
       namespace: envoy-gateway
-      sectionName: https
   hostnames:
     - vsphere.${DOMAIN_0}
   rules:
@@ -58,7 +57,6 @@ spec:
   parentRefs:
     - name: envoy-internal
       namespace: envoy-gateway
-      sectionName: https
   hostnames:
     - vami.${DOMAIN_0}
   rules:
