@@ -1,0 +1,55 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: backups-and-storage
+  namespace: kube-prometheus-stack
+spec:
+  groups:
+    - name: backups
+      rules:
+        - alert: VolumeBackupLate
+          expr: volsync_volume_out_of_sync{role="source"} == 1
+          for: 3h
+          labels:
+            severity: warning
+          annotations:
+            summary: The backup of volume {{ $labels.obj_name }} in {{ $labels.obj_namespace }} is late or failing.
+        - alert: DatabaseBackupLate
+          expr: time() - max by (namespace) (barman_cloud_cloudnative_pg_io_last_available_backup_timestamp) > 26 * 3600
+          for: 1h
+          labels:
+            severity: warning
+          annotations:
+            summary: The database in {{ $labels.namespace }} has no full backup from the last 26 hours.
+        - alert: DatabaseChangesNotSaved
+          # Normally 0: PostgreSQL makes a new file at least every 5 minutes and it's uploaded at once
+          expr: max by (namespace) (cnpg_collector_pg_wal_archive_status{value="ready"}) > 5
+          for: 30m
+          labels:
+            severity: warning
+          annotations:
+            summary: The database in {{ $labels.namespace }} can't upload its latest changes to the backup.
+    - name: longhorn
+      rules:
+        - alert: LonghornVolumeDegraded
+          expr: max by (pvc_namespace, pvc) (longhorn_volume_robustness{state="degraded"}) == 1
+          for: 1h
+          labels:
+            severity: warning
+          annotations:
+            summary: Volume {{ $labels.pvc }} in {{ $labels.pvc_namespace }} has fewer copies than it should.
+        - alert: LonghornVolumeFaulted
+          expr: max by (pvc_namespace, pvc) (longhorn_volume_robustness{state="faulted"}) == 1
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: Volume {{ $labels.pvc }} in {{ $labels.pvc_namespace }} has no working copy left.
+        - alert: LonghornDiskFillingUp
+          # Longhorn stops placing volumes on a disk with less than 25% free
+          expr: longhorn_disk_usage_bytes / longhorn_disk_capacity_bytes > 0.7
+          for: 1h
+          labels:
+            severity: warning
+          annotations:
+            summary: The Longhorn disk on {{ $labels.node }} is {{ $value | humanizePercentage }} full.

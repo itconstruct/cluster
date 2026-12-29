@@ -6,4 +6,5 @@ resources:
   - namespace.yaml
   - alertmanager-discord.yaml
   - helm-release.yaml
+  - rules.yaml
   - backup.yaml

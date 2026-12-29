@@ -25,6 +25,9 @@ spec:
       nodeDrainPolicy: block-for-eviction-if-contains-last-replica
       # Move volumes to the new engine after a chart upgrade, one per node at a time
       concurrentAutomaticEngineUpgradePerNodeLimit: "1"
+    metrics:
+      serviceMonitor:
+        enabled: true
     httproute:
       enabled: true
       parentRefs:
