@@ -1,0 +1,13 @@
+apiVersion: notification.toolkit.fluxcd.io/v1
+kind: Alert
+metadata:
+  name: discord-app # app is replaced with the namespace
+  # Next to the provider, so the webhook is only stored once
+  namespace: flux-system
+spec:
+  providerRef:
+    name: discord
+  eventSources:
+    - kind: HelmRelease
+      name: "*"
+      namespace: app # replaced with the namespace

@@ -1,0 +1,61 @@
+# Example values for the PR checks. They stand in for cluster-secrets, which the
+# checks can't decrypt. Never put real values here.
+apiVersion: v1
+kind: Secret
+metadata:
+  name: cluster-secrets
+  namespace: flux-system
+stringData:
+  BICHON_ENCRYPTION_PASS: example
+  BLOCKY_IP: 192.0.2.10
+  BYTESTASH_JWT: example
+  CLOUDFLARE_TUNNEL_TOKEN: example
+  DISCORD_WEBHOOK: https://discord.example.com
+  DOMAIN_0: example.com
+  DOMAIN_0_CLOUDFLARE_TOKEN: example
+  DOMAIN_0_EMAIL: admin@example.com
+  DOMAIN_1: one.example.com
+  DOMAIN_2: two.example.com
+  ENVOY_EXTERNAL_IP: 192.0.2.11
+  ENVOY_INTERNAL_IP: 192.0.2.12
+  ESX_IP: 198.51.100.10
+  GATUS_BUDDY_ALERT_WEBHOOK: https://discord.example.com
+  GATUS_BUDDY_DDNS_HOSTNAME: host.example.com
+  GATUS_BUDDY_HEARTBEAT_TOKEN: example
+  GATUS_BUDDY_STATUS_HOSTNAME: host.example.com
+  GATUS_WEBHOOK: https://discord.example.com
+  GF_SECURITY_ADMIN_USER: example
+  GHCR_PAT: example
+  GHCR_USER: example
+  GITHUB_WEBHOOK_TOKEN: example
+  HASS_IP: 192.0.2.15
+  HPILO_IP: 198.51.100.11
+  IMMICH_API_KEY: example
+  JETKVM_IP: 198.51.100.12
+  METALLB_RANGE: 192.0.2.10-192.0.2.19
+  NAS_IP: 198.51.100.13
+  NEXTCLOUD_API_KEY: example
+  OPEN_ARCHIVER_ENCRYPTION_KEY: example
+  OPEN_ARCHIVER_JWT_SECRET: example
+  OPEN_ARCHIVER_MEILI_MSTR_KEY: example
+  PAPERLESS_SECRET_KEY: example
+  PGADMIN_PASS: example
+  PLEX_IP: 198.51.100.14
+  PODNET: 10.0.0.0/16
+  PROWLARR_API_KEY: example
+  ROUTER_IP: 198.51.100.15
+  S3ID: example
+  S3KEY: example
+  S3PREFIX: example
+  S3URL: https://s3.example.com
+  SABNZBD_API_KEY: example
+  SIEM_PROD_IP: 198.51.100.16
+  TAILSCALE_AUTH_KEY: example
+  TAILSCALE_HOSTNAME: host.example.com
+  TAUTULLI_API_KEY: example
+  THREADFIN_IP: 192.0.2.13
+  VSPHERE_IP: 198.51.100.17
+  WIREGUARD_ADDRESSES: 10.64.0.2/32
+  WIREGUARD_PRIVATE_KEY: example
+  WIREGUARD_PUBLIC_KEY: example
+  WIREPOD_IP: 192.0.2.14

@@ -1,0 +1,114 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: myspeed
+  namespace: myspeed
+spec:
+  interval: 1h
+  # The default 5 minutes is too short for a database or a restore
+  timeout: 20m
+  chart:
+    spec:
+      chart: myspeed
+      version: 4.2.0
+      sourceRef:
+        kind: HelmRepository
+        name: truecharts
+        namespace: flux-system
+  values:
+    workload:
+      main:
+        podSpec:
+          containers:
+            main:
+              env:
+                PROMETHEUS_ENABLED: "true"
+    metrics:
+      main:
+        enabled: true
+        type: "servicemonitor"
+        endpoints:
+          - port: main
+            path: /api/prometheus/metrics
+        targetSelector: main
+        prometheusRule:
+          enabled: false
+    route:
+      main:
+        enabled: true
+        gateway: envoy-internal
+        gatewayNamespace: envoy-gateway
+        hostnames:
+          - myspeed.${DOMAIN_0}
+        integrations:
+          homepage:
+            enabled: true
+            group: Monitoring
+    credentials:
+      s3:
+        type: s3
+        url: "${S3URL}"
+        bucket: "${S3PREFIX}-myspeed"
+        accessKey: "${S3ID}"
+        secretKey: "${S3KEY}"
+        encrKey: "${S3KEY}"
+    persistence:
+      data:
+        volsync:
+          - name: data
+            type: restic
+            credentials: s3
+            dest:
+              enabled: true
+              cacheCapacity: 10Gi
+            src:
+              enabled: false
+              cacheCapacity: 10Gi
+              trigger:
+                schedule: 40 23 * * *
+  postRenderers:
+    - kustomize:
+        patches:
+          - target:
+              kind: Deployment
+              name: myspeed
+            patch: |
+              apiVersion: apps/v1
+              kind: Deployment
+              metadata:
+                name: myspeed
+              spec:
+                template:
+                  spec:
+                    initContainers:
+                      - name: cleanup-sqlite
+                        image: docker.io/nouchka/sqlite3:latest
+                        imagePullPolicy: IfNotPresent
+                        command:
+                          - sh
+                          - -c
+                          - |
+                            set -eu
+
+                            DB="/myspeed/data/storage.db"
+                            [ -f "$DB" ] || { echo "No DB at $DB, skipping"; exit 0; }
+                            echo "Looking for *_backup tables…"
+                            tables="$(sqlite3 "$DB" "SELECT name FROM sqlite_master WHERE type='table' AND name LIKE '%\_backup' ESCAPE '\';" || true)"
+                            if [ -z "$tables" ]; then
+                              echo "No *_backup tables found."
+                            else
+                              echo "Found:"
+                              echo "$tables" | sed 's/^/  - /'
+                              echo "$tables" | while read -r t; do
+                                [ -n "$t" ] || continue
+                                echo "Dropping table: $t"
+                                echo "DROP TABLE IF EXISTS \"$t\";" | sqlite3 "$DB" || true
+                              done
+                              echo "Running VACUUM to compact DB…"
+                              echo "VACUUM;" | sqlite3 "$DB" || true
+                            fi
+
+                            echo "SQLite cleanup complete."
+                        volumeMounts:
+                          - name: data
+                            mountPath: /myspeed/data

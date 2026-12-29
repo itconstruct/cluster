@@ -1,0 +1,64 @@
+name: "Tests"
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.number }}
+  cancel-in-progress: true
+
+jobs:
+  render:
+    name: Render and validate
+    runs-on: ubuntu-latest
+    env:
+      FLATE_PATH: kubernetes/flux-entry
+      FLATE_SUPPLY: ci/flate/inputs.yaml
+      # Charts with a database backup refuse to render without the Barman plugin
+      FLATE_API_VERSIONS: barmancloud.cnpg.io/v1/ObjectStore
+      # Charts time out after a minute when too many download at once
+      FLATE_CONCURRENCY: "6"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Install flate
+        uses: home-operations/flate/action@90cd40f400e6c81eda8aaac2be9766e9181790fc # v0.8.3
+        with:
+          base: "" # test everything, not only what changed
+
+      - name: Match the cluster's Kubernetes version
+        run: |
+          version=$(sed -n 's/^ *version: v//p' kubernetes/apps/system/system-upgrade/tuppr/plans/kubernetes.yaml)
+          echo "FLATE_KUBE_VERSION=${version:?}" >> "$GITHUB_ENV"
+
+      # Fails on a broken file, a missing ${VARIABLE}, or a chart that can't be
+      # downloaded or rendered with our values.
+      - name: Render every app
+        run: flate test --strict-substitutions
+
+      # TalosUpgrade is skipped: its public schema is older than our tuppr and
+      # doesn't know waitForVolumeDetach yet.
+      - name: Validate our manifests against their schemas
+        run: |
+          set -o pipefail
+          flate build ks | docker run --rm -i ghcr.io/yannh/kubeconform:v0.8.0 \
+            -strict -summary -ignore-missing-schemas -skip TalosUpgrade \
+            -schema-location default \
+            -schema-location 'https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json'
+
+      - name: Show what this PR changes
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          {
+            echo '```diff'
+            flate diff --base "$BASE_SHA" -o github
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

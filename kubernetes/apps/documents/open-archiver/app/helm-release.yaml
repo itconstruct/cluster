@@ -1,0 +1,166 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: open-archiver
+  namespace: open-archiver
+spec:
+  interval: 1h
+  # The default 5 minutes is too short for a database or a restore
+  timeout: 20m
+  chart:
+    spec:
+      chart: app-template
+      version: 22.2.0
+      sourceRef:
+        kind: HelmRepository
+        name: truecharts
+        namespace: flux-system
+  values:
+    route:
+      main:
+        enabled: true
+        gateway: envoy-internal
+        gatewayNamespace: envoy-gateway
+        hostnames:
+          - archiver.${DOMAIN_0}
+    credentials:
+      s3:
+        type: s3
+        url: "${S3URL}"
+        bucket: "${S3PREFIX}-open-archiver"
+        accessKey: "${S3ID}"
+        secretKey: "${S3KEY}"
+        encrKey: "${S3KEY}"
+    image:
+      repository: logiclabshq/open-archiver
+      tag: v0.7.0@sha256:49caaa868ac5284af149e1e8eaaaa93c74638b296f03c70963718d19fe0c582c
+    meiliImage:
+      repository: getmeili/meilisearch
+      tag: v1.60.2@sha256:b157ba34b1b66bd0a9bfe88a67b50bcd75048a33eea23d5b3a421b42de9fcc64
+    tikaImage:
+      repository: apache/tika
+      tag: 3.4.0.0-full@sha256:33d96e4c936b4bc716e9ca310a2e8d93f609be55571e9f777ae247e85462306f
+    securityContext:
+      container:
+        runAsUser: 0
+        runAsGroup: 0
+        runAsNonRoot: false
+        readOnlyRootFilesystem: false
+    service:
+      main:
+        ports:
+          main:
+            port: 3000
+      backend:
+        enabled: true
+        ports:
+          backend:
+            enabled: true
+            port: 4000
+          meili:
+            enabled: true
+            port: 7700
+          tika:
+            enabled: true
+            port: 9998
+    workload:
+      main:
+        podSpec:
+          containers:
+            main:
+              env:
+                NODE_ENV: production
+                PORT_BACKEND: "{{ .Values.service.backend.ports.backend.port }}"
+                PORT_FRONTEND: "{{ .Values.service.main.ports.main.port }}"
+                APP_URL: https://archiver.${DOMAIN_0}
+                ORIGIN: https://archiver.${DOMAIN_0}
+                SYNC_FREQUENCY: "* * * * *"
+                ALL_INCLUSIVE_ARCHIVE: false
+                DATABASE_URL:
+                  secretKeyRef:
+                    expandObjectName: false
+                    name: '{{ printf "%s-%s" .Release.Name "postgresqlcreds" }}'
+                    key: url
+                MEILI_MASTER_KEY: "${OPEN_ARCHIVER_MEILI_MSTR_KEY}"
+                MEILI_HOST: "localhost:{{ .Values.service.backend.ports.meili.port }}"
+                MEILI_INDEXING_BATCH: 500
+                REDIS_HOST: '{{ .Values.dependencies.valkey.depconfig.creds.plainhost | trimAll "\"" }}'
+                REDIS_PORT: '{{ .Values.dependencies.valkey.depconfig.creds.plainport | trimAll "\"" }}'
+                REDIS_PASSWORD:
+                  secretKeyRef:
+                    expandObjectName: false
+                    name: '{{ printf "%s-%s" .Release.Name "valkeycreds" }}'
+                    key: valkey-password
+                REDIS_TLS_ENABLED: false
+                STORAGE_TYPE: local
+                BODY_SIZE_LIMIT: 100M
+                STORAGE_LOCAL_ROOT_PATH: "{{ .Values.persistence.data.mountPath }}"
+                ENABLE_DELETION: false
+                RATE_LIMIT_WINDOW_MS: 60000
+                RATE_LIMIT_MAX_REQUESTS: 100
+                JWT_SECRET: "${OPEN_ARCHIVER_JWT_SECRET}"
+                JWT_EXPIRES_IN: 7d
+                ENCRYPTION_KEY: "${OPEN_ARCHIVER_ENCRYPTION_KEY}"
+                TIKA_URL: '{{ printf "%s-backend:%v" (include "tc.v1.common.lib.chart.names.fullname" $) .Values.service.backend.ports.tika.port }}'
+            meili:
+              enabled: true
+              imageSelector: meiliImage
+              probes:
+                liveness: &meiliProbe
+                  enabled: true
+                  type: http
+                  path: /health
+                  port: "{{ .Values.service.backend.ports.meili.port }}"
+                readiness: *meiliProbe
+                startup: *meiliProbe
+              env:
+                MEILI_MASTER_KEY: "${OPEN_ARCHIVER_MEILI_MSTR_KEY}"
+            tika:
+              enabled: true
+              imageSelector: tikaImage
+              probes:
+                liveness: &tikaProbe
+                  enabled: true
+                  type: http
+                  path: /
+                  port: "{{ .Values.service.backend.ports.tika.port }}"
+                readiness: *tikaProbe
+                startup: *tikaProbe
+    persistence:
+      data:
+        enabled: true
+        type: nfs
+        server: "${NAS_IP}"
+        path: /mnt/docker/archive/mail
+        mountPath: /var/data/open-archiver
+      meili:
+        enabled: true
+        targetSelector:
+          main:
+            meili:
+              mountPath: /meili_data
+    dependencies:
+      valkey:
+        enabled: true
+      postgresql:
+        enabled: true
+        depconfig:
+          postgresqlUsername: open-archiver
+          postgresqlDatabase: open-archiver
+        operator:
+          # The backup is from version 16. Remove after the restore to upgrade.
+          pgVersion: 16
+          mode: recovery
+          backups:
+            enabled: false
+            credentials: s3
+            retentionPolicy: 7d
+            scheduledBackups:
+              - name: daily-backup
+                schedule: "0 5 0 * * *"
+                backupOwnerReference: self
+                immediate: true
+                suspend: false
+          recovery:
+            method: object_store
+            credentials: s3

@@ -1,0 +1,12 @@
+apiVersion: tuppr.home-operations.com/v1alpha1
+kind: TalosUpgrade
+metadata:
+  name: talos
+  namespace: system-upgrade
+spec:
+  talos:
+    # renovate: datasource=github-releases depName=siderolabs/talos
+    version: v1.15.0
+
+  policy:
+    waitForVolumeDetach: true  # Wait for CSI volumes to detach before the reboot

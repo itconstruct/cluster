@@ -1,0 +1,24 @@
+# Sends an app's Helm results to Discord. Add this folder under `components:` in
+# the kustomization.yaml that holds the app's namespace.yaml.
+apiVersion: kustomize.config.k8s.io/v1alpha1
+kind: Component
+resources:
+  - alert.yaml
+replacements:
+  - source:
+      kind: Namespace
+      fieldPath: metadata.name
+    targets:
+      - select:
+          kind: Alert
+          name: discord-app
+        fieldPaths:
+          - spec.eventSources.0.namespace
+      - select:
+          kind: Alert
+          name: discord-app
+        fieldPaths:
+          - metadata.name
+        options:
+          delimiter: "-"
+          index: 1
