@@ -27,6 +27,10 @@ spec:
         enabled: true
         gateway: envoy-internal
         gatewayNamespace: envoy-gateway
+        annotations:
+          # Without this Gatus checks the calendar address, which needs a login
+          gatus.home-operations.com/endpoint: |
+            path: ""
         hostnames:
           - cloud.${DOMAIN_0}
         integrations:
@@ -58,7 +62,7 @@ spec:
             dest:
               enabled: true
             src:
-              enabled: false
+              enabled: true
               trigger:
                 schedule: 40 13 * * *
       html:
@@ -69,7 +73,7 @@ spec:
             dest:
               enabled: true
             src:
-              enabled: false
+              enabled: true
               trigger:
                 schedule: 40 13 * * *
       data:

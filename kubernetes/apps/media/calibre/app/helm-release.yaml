@@ -40,7 +40,7 @@ spec:
             type: restic
             credentials: s3
             src:
-              enabled: false
+              enabled: true
               cacheCapacity: 5Gi
             dest:
               enabled: true

@@ -49,7 +49,7 @@ spec:
               enabled: true
               cacheCapacity: 1Gi
             src:
-              enabled: false
+              enabled: true
               cacheCapacity: 1Gi
               trigger:
                 schedule: 40 16 * * *
