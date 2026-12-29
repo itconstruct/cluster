@@ -4,4 +4,4 @@ metadata:
   name: alertmanager-discord
   namespace: kube-prometheus-stack
 stringData:
-  webhook-url: ${DISCORD_WEBHOOK}
+  webhook-url: ${ALERTMANAGER_DISCORD_WEBHOOK}
