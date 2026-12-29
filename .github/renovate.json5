@@ -30,7 +30,7 @@
       "matchPackageNames": ["oci.trueforge.org/truecharts/**"],
       "matchUpdateTypes": ["minor", "patch"],
       "minimumReleaseAgeBehaviour": "timestamp-optional",
-      "automergeSchedule": ["* 6-9 * * 6"],
+      "automergeSchedule": ["* 2-4 * * 6"],
       "platformAutomerge": false
     },
     {
