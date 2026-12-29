@@ -17,7 +17,6 @@ spec:
     TZ: Australia/Sydney
     tailscale:
       authkey: ${TAILSCALE_AUTH_KEY}
-      auth_once: false
       accept_dns: true
       routes: 192.168.1.0/24
       advertise_as_exit_node: true
