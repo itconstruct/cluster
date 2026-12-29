@@ -55,5 +55,3 @@ spec:
           hosts:
             - ${DOMAIN_0}
             - '*.${DOMAIN_0}'
-            # The wildcard covers one level only
-            - home.code.${DOMAIN_0}
