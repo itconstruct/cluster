@@ -40,8 +40,15 @@ jobs:
 
       # Fails on a broken file, a missing ${VARIABLE}, or a chart that can't be
       # downloaded or rendered with our values.
+      # Chart downloads sometimes freeze until flate gives up on them after a minute.
+      # What did download is cached, so a new try only fetches the rest.
       - name: Render every app
-        run: flate test --strict-substitutions
+        run: |
+          for try in 1 2 3; do
+            flate test --strict-substitutions && exit 0
+            sleep 5
+          done
+          exit 1
 
       # TalosUpgrade is skipped: its public schema is older than our tuppr and
       # doesn't know waitForVolumeDetach yet.
