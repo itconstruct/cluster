@@ -9,7 +9,7 @@ resources:
   - flux-system
   # - home-automation # batch 2
   - kube-system
-  # - media # batch 1
+  - media
   - networking
   - observability
   # - other # batch 2
