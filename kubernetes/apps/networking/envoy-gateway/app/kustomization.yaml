@@ -6,3 +6,4 @@ resources:
   - namespace.yaml
   - envoy.yaml
   - helm-release.yaml
+  - pod-monitor.yaml
