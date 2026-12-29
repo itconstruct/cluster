@@ -31,6 +31,57 @@ spec:
         - group: gateway.envoyproxy.io
           kind: Backend
           name: vsphere
+    # vCenter only accepts sign-ins that are addressed to its own IP
+    - matches:
+        - path:
+            value: /websso
+      filters:
+        - type: ExtensionRef
+          extensionRef:
+            group: gateway.envoyproxy.io
+            kind: HTTPRouteFilter
+            name: vsphere-host
+      backendRefs:
+        - group: gateway.envoyproxy.io
+          kind: Backend
+          name: vsphere
+---
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: HTTPRouteFilter
+metadata:
+  name: vsphere-host
+  namespace: external-service
+spec:
+  urlRewrite:
+    hostname:
+      # The normal hostname setting doesn't accept an IP. This replaces any path with it.
+      type: PathRegex
+      pathRegex:
+        pattern: ^/.*
+        substitution: ${VSPHERE_IP}
+---
+# vCenter redirects to its own IP. This turns that back into the name.
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: EnvoyExtensionPolicy
+metadata:
+  name: vsphere
+  namespace: external-service
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: vsphere
+  lua:
+    - type: Inline
+      inline: |
+        function envoy_on_response(response_handle)
+          local headers = response_handle:headers()
+          local ip = "https://${VSPHERE_IP}/"
+          local location = headers:get("location")
+          if location and location:sub(1, ip:len()) == ip then
+            headers:replace("location", "https://vsphere.${DOMAIN_0}/" .. location:sub(ip:len() + 1))
+          end
+        end
 ---
 apiVersion: gateway.envoyproxy.io/v1alpha1
 kind: Backend
