@@ -19,6 +19,8 @@ spec:
         # Lets routes point at devices outside the cluster (external-services)
         extensionApis:
           enableBackend: true
+          # For the vSphere redirects
+          enableLua: true
         provider:
           type: Kubernetes
           kubernetes:
