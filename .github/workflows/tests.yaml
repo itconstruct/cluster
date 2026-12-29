@@ -18,7 +18,7 @@ jobs:
       FLATE_PATH: kubernetes/flux-entry
       FLATE_SUPPLY: ci/flate/inputs.yaml
       # Charts refuse to render database backups and their own certificates without these
-      FLATE_API_VERSIONS: barmancloud.cnpg.io/v1/ObjectStore,gateway.networking.k8s.io/v1/ListenerSet
+      FLATE_API_VERSIONS: barmancloud.cnpg.io/v1/ObjectStore
       # Charts time out after a minute when too many download at once
       FLATE_CONCURRENCY: "6"
     steps:

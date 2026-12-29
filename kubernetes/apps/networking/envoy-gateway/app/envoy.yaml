@@ -63,9 +63,6 @@ spec:
     annotations:
       metallb.io/ip-allocated-from-pool: main
       metallb.io/loadBalancerIPs: ${ENVOY_EXTERNAL_IP}
-  allowedListeners:
-    namespaces:
-      from: All
   listeners:
     - name: http
       protocol: HTTP
@@ -73,17 +70,6 @@ spec:
       allowedRoutes:
         namespaces:
           from: Same
-    # Serves an address until its own certificate is issued
-    - name: https
-      protocol: HTTPS
-      port: 443
-      allowedRoutes:
-        namespaces:
-          from: All
-      tls:
-        certificateRefs:
-          - kind: Secret
-            name: certificate-issuer-domain-0-wildcard
     - name: flux-webhook
       hostname: flux-webhook.${DOMAIN_0}
       protocol: HTTPS
@@ -126,9 +112,6 @@ spec:
     annotations:
       metallb.io/ip-allocated-from-pool: main
       metallb.io/loadBalancerIPs: ${ENVOY_INTERNAL_IP}
-  allowedListeners:
-    namespaces:
-      from: All    
   listeners:
     - name: http
       protocol: HTTP
@@ -136,17 +119,6 @@ spec:
       allowedRoutes:
         namespaces:
           from: Same
-    # Serves an address until its own certificate is issued
-    - name: https
-      protocol: HTTPS
-      port: 443
-      allowedRoutes:
-        namespaces:
-          from: All
-      tls:
-        certificateRefs:
-          - kind: Secret
-            name: certificate-issuer-domain-0-wildcard
     - name: archiver
       hostname: archiver.${DOMAIN_0}
       protocol: HTTPS
