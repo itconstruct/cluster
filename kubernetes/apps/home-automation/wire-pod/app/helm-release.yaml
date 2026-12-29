@@ -84,6 +84,7 @@ spec:
           containers:
             main:
               env:
+                WIREPOD_ALLOWED_HOSTS: wirepod.${DOMAIN_0}
                 WIREPOD_DATA_DIR: "{{ .Values.persistence.data.mountPath }}"
                 WIREPOD_USE_INBUILT_BLE: "false" # no Bluetooth in the VM
                 # wire-pod would advertise escapepod.local with the POD IP.
