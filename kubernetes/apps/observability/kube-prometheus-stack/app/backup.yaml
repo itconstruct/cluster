@@ -1,0 +1,33 @@
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: prometheus-volsync
+  namespace: kube-prometheus-stack
+stringData:
+  AWS_ACCESS_KEY_ID: ${S3ID}
+  AWS_SECRET_ACCESS_KEY: ${S3KEY}
+  RESTIC_PASSWORD: ${S3KEY}
+  RESTIC_REPOSITORY: s3:${S3URL}/${S3PREFIX}-kube-prometheus-stack/kube-prometheus-stack/volsync/prometheus
+---
+apiVersion: volsync.backube/v1alpha1
+kind: ReplicationSource
+metadata:
+  name: prometheus
+  namespace: kube-prometheus-stack
+spec:
+  sourcePVC: prometheus-kube-prometheus-stack-db-prometheus-kube-prometheus-stack-0
+  trigger:
+    # Weekly, because each run first copies the whole volume, up to 50 GB
+    schedule: 0 21 * * 6
+  restic:
+    copyMethod: Snapshot
+    repository: prometheus-volsync
+    # Each backup already holds up to 90 days of history
+    retain:
+      weekly: 2
+    # The user Prometheus runs as
+    moverSecurityContext:
+      runAsUser: 1000
+      runAsGroup: 2000
+      fsGroup: 2000
