@@ -26,25 +26,10 @@
       "minimumReleaseAge": "3 days"
     },
     {
-      "description": "TrueCharts: Renovate can't read release dates from this registry, so the soak never ends. Accept that and merge weekly",
+      "description": "TrueCharts: Renovate can't read release dates from this registry. merge-charts.yaml checks the 3 days and merges",
       "matchPackageNames": ["oci.trueforge.org/truecharts/**"],
       "matchUpdateTypes": ["minor", "patch"],
       "minimumReleaseAgeBehaviour": "timestamp-optional",
-      "automergeSchedule": ["after 12:30am and before 5:30am on wednesday"],
-      "platformAutomerge": false
-    },
-    {
-      "description": "TrueCharts with a database: manual merge (Open Archiver uses app-template)",
-      "matchPackageNames": [
-        "oci.trueforge.org/truecharts/app-template",
-        "oci.trueforge.org/truecharts/blocky",
-        "oci.trueforge.org/truecharts/gatus",
-        "oci.trueforge.org/truecharts/grafana",
-        "oci.trueforge.org/truecharts/immich",
-        "oci.trueforge.org/truecharts/nextcloud",
-        "oci.trueforge.org/truecharts/paperless-ngx"
-      ],
-      "matchUpdateTypes": ["minor", "patch"],
       "automerge": false
     },
     {

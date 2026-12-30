@@ -1,0 +1,37 @@
+name: "Merge chart updates"
+
+on:
+  schedule:
+    - cron: "30 0 * * *"
+      timezone: Australia/Sydney
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Only show what would be merged
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+  pull-requests: write
+  checks: read
+  statuses: read
+
+concurrency:
+  group: ${{ github.workflow }}
+
+jobs:
+  merge:
+    name: Merge charts that are 3 days old
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Merge
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: ci/merge-charts.sh
