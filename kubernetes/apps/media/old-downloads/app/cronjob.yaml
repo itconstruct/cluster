@@ -1,0 +1,47 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: old-downloads
+spec:
+  schedule: "0 9 * * 6"
+  timeZone: Australia/Sydney
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          # The apps user on the NAS, which owns the files
+          securityContext:
+            runAsUser: 568
+            runAsGroup: 568
+          containers:
+            - name: report
+              image: docker.io/library/python:3.15.3-alpine@sha256:13776e2caf0d34b5e76aedb7cec8682d4912b694e2cfda15ec7391124c1d211b
+              command: ["python", "/app/report.py"]
+              env:
+                - name: DISCORD_WEBHOOK
+                  valueFrom:
+                    secretKeyRef:
+                      name: discord-webhook
+                      key: url
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: ["ALL"]
+              volumeMounts:
+                - name: script
+                  mountPath: /app
+                - name: media
+                  mountPath: /Media
+                  readOnly: true
+          volumes:
+            - name: script
+              configMap:
+                name: old-downloads
+            - name: media
+              nfs:
+                server: ${NAS_IP}
+                path: /mnt/docker/Media
+                readOnly: true
