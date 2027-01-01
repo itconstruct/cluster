@@ -73,7 +73,6 @@ spec:
               env:
                 NODE_ENV: production
                 PORT_BACKEND: "{{ .Values.service.backend.ports.backend.port }}"
-                PORT_FRONTEND: "{{ .Values.service.main.ports.main.port }}"
                 APP_URL: https://archiver.${DOMAIN_0}
                 ORIGIN: https://archiver.${DOMAIN_0}
                 DATABASE_URL:
@@ -82,9 +81,7 @@ spec:
                     name: '{{ printf "%s-%s" .Release.Name "postgresqlcreds" }}'
                     key: url
                 MEILI_MASTER_KEY: "${OPEN_ARCHIVER_MEILI_MSTR_KEY}"
-                MEILI_HOST: "localhost:{{ .Values.service.backend.ports.meili.port }}"
                 REDIS_HOST: '{{ .Values.dependencies.valkey.depconfig.creds.plainhost | trimAll "\"" }}'
-                REDIS_PORT: '{{ .Values.dependencies.valkey.depconfig.creds.plainport | trimAll "\"" }}'
                 REDIS_PASSWORD:
                   secretKeyRef:
                     expandObjectName: false
