@@ -8,7 +8,9 @@ import os
 import time
 import urllib.request
 
-FOLDERS = ["/Media/sonarr", "/Media/radarr"]
+# TODO: rename movies to radarr. Other places use the folder name too, so they
+# have to change at the same time.
+FOLDERS = ["/Media/sonarr", "/Media/movies"]
 REVIEW_DAYS = 7
 DELETE_DAYS = 30
 MESSAGE_LIMIT = 1900  # Discord allows 2000 characters
