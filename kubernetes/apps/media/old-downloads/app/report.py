@@ -1,7 +1,6 @@
-"""Posts a summary of what is left behind in the Sonarr and Radarr download folders to Discord.
+"""Posts what is left behind in the Sonarr and Radarr download folders to Discord.
 
 It only reports. Nothing is deleted, and the media share is mounted read-only.
-The names of the items are in the job's log.
 """
 
 import json
@@ -14,7 +13,7 @@ import urllib.request
 FOLDERS = {"Sonarr": "/Media/sonarr", "Radarr": "/Media/movies"}
 REVIEW_DAYS = 7
 DELETE_DAYS = 30
-RED = 0x992D22  # The same red as a firing Alertmanager alert
+RED = 0x992D22  # The same red as Alertmanager's alerts
 
 
 def age_and_size(path):
@@ -38,42 +37,36 @@ def human(size):
     return f"{size / 1e9:.1f} GB" if size >= 1e8 else f"{size / 1e6:.1f} MB"
 
 
-def summary(title, items):
-    """The number of items and their total size, then the oldest one."""
-    if not items:
-        return ""
-    print(title)
-    for days, size, name in sorted(items, reverse=True):
-        print(f"  {int(days):>4} days  {human(size):>9}  {name}")
-    days, size, _ = max(items)
-    total = human(sum(size for _, size, _ in items))
-    return (
-        f"{title}: {len(items)} items, {total}\n"
-        f"- Oldest: {int(days)} days, {human(size)}"
-    )
-
-
-def check(folder):
-    if not os.path.isdir(folder):
-        return f"Folder {folder} was not found, so it wasn't checked."
+def old_items(folder):
+    """Age, size and name of everything over the review age, oldest first."""
     now = time.time()
-    review, delete = [], []
+    items = []
     for name in os.listdir(folder):
         newest, size = age_and_size(os.path.join(folder, name))
         days = (now - newest) / 86400
-        if days > DELETE_DAYS:
-            delete.append((days, size, name))
-        elif days > REVIEW_DAYS:
-            review.append((days, size, name))
-    lists = [
-        summary(f"WOULD BE DELETED (over {DELETE_DAYS} days)", delete),
-        summary(f"TO REVIEW (over {REVIEW_DAYS} days)", review),
+        if days > REVIEW_DAYS:
+            items.append((days, size, name))
+    return sorted(items, reverse=True)
+
+
+def summary(title, items):
+    if not items:
+        return []
+    total = human(sum(size for _, size, _ in items))
+    days, size, _ = items[0]
+    return [
+        f"**{title}:** {len(items)} items, {total}",
+        f"Oldest: {int(days)} days, {human(size)}",
     ]
-    return "\n\n".join(filter(None, lists))
 
 
 def send(fields):
-    embed = {"title": "Old downloads to clean up", "color": RED, "fields": fields}
+    embed = {
+        "title": "Old Sonarr and Radarr files",
+        "color": RED,
+        "fields": fields,
+        "footer": {"text": "Nothing was deleted. File names are in the job's log."},
+    }
     request = urllib.request.Request(
         os.environ["DISCORD_WEBHOOK"],
         json.dumps({"embeds": [embed]}).encode(),
@@ -86,13 +79,23 @@ def send(fields):
 def main():
     fields = []
     for app, folder in FOLDERS.items():
-        print(f"{app}: {folder}")
-        if text := check(folder):
-            fields.append({"name": app, "value": text})
+        if os.path.isdir(folder):
+            items = old_items(folder)
+            delete = [item for item in items if item[0] > DELETE_DAYS]
+            review = [item for item in items if item[0] <= DELETE_DAYS]
+            lines = summary(f"WOULD BE DELETED (over {DELETE_DAYS} days)", delete)
+            lines += summary(f"TO REVIEW (over {REVIEW_DAYS} days)", review)
+        else:
+            items = []
+            lines = [f"Folder {folder} was not found, so it wasn't checked."]
+        if lines:
+            fields.append({"name": app, "value": "\n".join(lines)})
+        # The full list only goes to the log, to keep the message short
+        print(app, *(lines or ["Nothing old found"]), sep="\n")
+        for days, size, name in items:
+            print(f"  {int(days):>4} days  {human(size):>9}  {name}")
     if fields:
         send(fields)
-    else:
-        print("Nothing old found")
 
 
 if __name__ == "__main__":
