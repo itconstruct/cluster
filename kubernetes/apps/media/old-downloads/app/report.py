@@ -13,8 +13,8 @@ import urllib.request
 FOLDERS = {
     "Sonarr": "/Media/sonarr",
     "Radarr": "/Media/movies",
-    "SABnzbd incomplete": "/Media/Downloads/incomplete",
-    "SABnzbd complete": "/Media/Downloads/complete",
+    "SABnzbd incomplete": "/Media/downloads/incomplete",
+    "SABnzbd complete": "/Media/downloads/complete",
 }
 REVIEW_DAYS = 7
 DELETE_DAYS = 30
