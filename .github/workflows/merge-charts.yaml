@@ -2,7 +2,7 @@ name: "Merge chart updates"
 
 on:
   schedule:
-    # GitHub starts these hours late, so try every hour. The script only merges from 0:30 to 5:30
+    # GitHub starts these hours late, so try every hour. The script only merges in its window
     - cron: "37 * * * *"
   workflow_dispatch:
     inputs:
