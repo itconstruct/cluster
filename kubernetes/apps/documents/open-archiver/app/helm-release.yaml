@@ -154,8 +154,6 @@ spec:
           backups:
             enabled: true
             credentials: s3
-            # The upgraded database can't use the version 16 backup folder
-            revision: "1"
             retentionPolicy: 7d
             scheduledBackups:
               - name: daily-backup
@@ -166,4 +164,3 @@ spec:
           recovery:
             method: object_store
             credentials: s3
-            revision: "1"
