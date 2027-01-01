@@ -13,8 +13,8 @@ import urllib.request
 FOLDERS = {
     "Sonarr": "/Media/sonarr",
     "Radarr": "/Media/movies",
-    "Downloads incomplete": "/Media/Downloads/incomplete",
-    "Downloads complete": "/Media/Downloads/complete",
+    "SABnzbd incomplete": "/Media/Downloads/incomplete",
+    "SABnzbd complete": "/Media/Downloads/complete",
 }
 REVIEW_DAYS = 7
 DELETE_DAYS = 30
@@ -47,10 +47,7 @@ def old_items(folder):
     now = time.time()
     items = []
     for name in os.listdir(folder):
-        try:
-            newest, size = age_and_size(os.path.join(folder, name))
-        except FileNotFoundError:
-            continue  # SABnzbd moved or removed it just now, so it is in use
+        newest, size = age_and_size(os.path.join(folder, name))
         days = (now - newest) / 86400
         if days > REVIEW_DAYS:
             items.append((days, size, name))
@@ -70,7 +67,7 @@ def summary(title, items):
 
 def send(fields):
     embed = {
-        "title": "Old downloads",
+        "title": "Old files in the download folders",
         "color": RED,
         "fields": fields,
         "footer": {"text": "Nothing was deleted. File names are in the job's log."},
