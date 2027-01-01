@@ -47,7 +47,6 @@ spec:
       container:
         runAsUser: 0
         runAsGroup: 0
-        runAsNonRoot: false
         readOnlyRootFilesystem: false
     service:
       main:
@@ -77,8 +76,6 @@ spec:
                 PORT_FRONTEND: "{{ .Values.service.main.ports.main.port }}"
                 APP_URL: https://archiver.${DOMAIN_0}
                 ORIGIN: https://archiver.${DOMAIN_0}
-                SYNC_FREQUENCY: "* * * * *"
-                ALL_INCLUSIVE_ARCHIVE: false
                 DATABASE_URL:
                   secretKeyRef:
                     expandObjectName: false
@@ -86,7 +83,6 @@ spec:
                     key: url
                 MEILI_MASTER_KEY: "${OPEN_ARCHIVER_MEILI_MSTR_KEY}"
                 MEILI_HOST: "localhost:{{ .Values.service.backend.ports.meili.port }}"
-                MEILI_INDEXING_BATCH: 500
                 REDIS_HOST: '{{ .Values.dependencies.valkey.depconfig.creds.plainhost | trimAll "\"" }}'
                 REDIS_PORT: '{{ .Values.dependencies.valkey.depconfig.creds.plainport | trimAll "\"" }}'
                 REDIS_PASSWORD:
@@ -94,13 +90,9 @@ spec:
                     expandObjectName: false
                     name: '{{ printf "%s-%s" .Release.Name "valkeycreds" }}'
                     key: valkey-password
-                REDIS_TLS_ENABLED: false
                 STORAGE_TYPE: local
                 BODY_SIZE_LIMIT: 100M
                 STORAGE_LOCAL_ROOT_PATH: "{{ .Values.persistence.data.mountPath }}"
-                ENABLE_DELETION: false
-                RATE_LIMIT_WINDOW_MS: 60000
-                RATE_LIMIT_MAX_REQUESTS: 100
                 JWT_SECRET: "${OPEN_ARCHIVER_JWT_SECRET}"
                 JWT_EXPIRES_IN: 7d
                 ENCRYPTION_KEY: "${OPEN_ARCHIVER_ENCRYPTION_KEY}"
@@ -110,8 +102,6 @@ spec:
               imageSelector: meiliImage
               probes:
                 liveness: &meiliProbe
-                  enabled: true
-                  type: http
                   path: /health
                   port: "{{ .Values.service.backend.ports.meili.port }}"
                 readiness: *meiliProbe
@@ -123,9 +113,6 @@ spec:
               imageSelector: tikaImage
               probes:
                 liveness: &tikaProbe
-                  enabled: true
-                  type: http
-                  path: /
                   port: "{{ .Values.service.backend.ports.tika.port }}"
                 readiness: *tikaProbe
                 startup: *tikaProbe
@@ -165,8 +152,6 @@ spec:
                 schedule: "0 5 0 * * *"
                 backupOwnerReference: self
                 immediate: true
-                suspend: false
           recovery:
-            method: object_store
             credentials: s3
             revision: "1"
