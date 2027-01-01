@@ -1,4 +1,4 @@
-"""Posts what is left behind in the Sonarr and Radarr download folders to Discord.
+"""Posts what is left behind in the download folders to Discord.
 
 It only reports. Nothing is deleted, and the media share is mounted read-only.
 """
@@ -10,7 +10,12 @@ import urllib.request
 
 # TODO: rename movies to radarr. Other places use the folder name too, so they
 # have to change at the same time.
-FOLDERS = {"Sonarr": "/Media/sonarr", "Radarr": "/Media/movies"}
+FOLDERS = {
+    "Sonarr": "/Media/sonarr",
+    "Radarr": "/Media/movies",
+    "SABnzbd incomplete": "/Media/Downloads/incomplete",
+    "SABnzbd complete": "/Media/Downloads/complete",
+}
 REVIEW_DAYS = 7
 DELETE_DAYS = 30
 RED = 0x992D22  # The same red as Alertmanager's alerts
@@ -62,7 +67,7 @@ def summary(title, items):
 
 def send(fields):
     embed = {
-        "title": "Old Sonarr and Radarr files",
+        "title": "Old files in the download folders",
         "color": RED,
         "fields": fields,
         "footer": {"text": "Nothing was deleted. File names are in the job's log."},
