@@ -3,4 +3,4 @@ kind: Secret
 metadata:
   name: discord-webhook
 stringData:
-  url: ${DISCORD_WEBHOOK}
+  url: ${ALERTMANAGER_DISCORD_WEBHOOK}
