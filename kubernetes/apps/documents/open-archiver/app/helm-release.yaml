@@ -7,9 +7,6 @@ spec:
   interval: 1h
   # The default 5 minutes is too short for a database or a restore
   timeout: 20m
-  upgrade:
-    # Temporary: the database is offline during the upgrade to PostgreSQL 18, and Helm must not roll back to 16
-    disableWait: true
   chart:
     spec:
       chart: app-template
