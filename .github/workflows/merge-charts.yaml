@@ -2,8 +2,8 @@ name: "Merge chart updates"
 
 on:
   schedule:
-    - cron: "30 0 * * *"
-      timezone: Australia/Sydney
+    # GitHub starts these hours late, so try every hour. The script only merges in its window
+    - cron: "37 * * * *"
   workflow_dispatch:
     inputs:
       dry_run:
