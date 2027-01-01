@@ -9,6 +9,18 @@ by_hand=" app-template blocky gatus grafana immich nextcloud paperless-ngx "
 min_age=$((3 * 24 * 60 * 60))
 pause=240 # seconds between merges, so apps don't all restart together
 
+in_window() { # runs started by hand can merge at any time
+  [[ $GITHUB_EVENT_NAME == schedule ]] || return 0
+  local now
+  now=$((10#$(TZ=Australia/Sydney date +%H%M)))
+  ((now >= 30 && now < 530))
+}
+
+if ! in_window; then
+  echo "Outside 0:30-5:30 in Sydney, nothing to do" | tee -a "$GITHUB_STEP_SUMMARY"
+  exit
+fi
+
 report() { echo "| $1 | #$2 | $3 |" | tee -a "$GITHUB_STEP_SUMMARY"; }
 
 chart_at() { # path, commit
@@ -74,8 +86,8 @@ while read -r chart new number commit date old <&3; do
     continue
   fi
   ((merged == 0)) || sleep "$pause"
-  if [[ $GITHUB_EVENT_NAME == schedule ]] && ((10#$(TZ=Australia/Sydney date +%H%M) >= 530)); then
-    report "$update" "$number" "skipped: past 5:30, tries again tomorrow"
+  if ! in_window; then
+    report "$update" "$number" "skipped: past 5:30, tries again tonight"
   elif gh pr merge "$number" --squash --match-head-commit "$commit"; then
     report "$update" "$number" "merged, released $date"
     merged=$((merged + 1))
